@@ -53,84 +53,89 @@ export const ONBOARDING_PROMPTS = {
 
 export const TOUR_TEXT = {
   hinglish: [
-    ['Mic Button', 'Yahan dabakar apni bhasha mein bolein.'],
-    ['Camera & Photo', 'Yahan se camera kholkar ya photo bhejkar pooch sakte hain.'],
-    ['Chat / Voice Mode', 'Chat Mode ya Voice Mode yahan se badlein.'],
-    ['Text Input', 'Chaahein toh yahan type karke bhi pooch sakte hain.'],
-    ['Personalization & Memory', 'Apni bhasha, naam aur saved contacts yahan dekhein.'],
+    ['Square Voice Button', 'Bich wale square button par tap karein aur bina kisi keyword ke sidhe bolein.'],
+    ['Camera Scanner', 'Baayein (left) camera button se bill ya prescription ki photo khichein.'],
+    ['Media Attachments', 'Daayein (right) attachment button se gallery se koi bhi photo upload karein.'],
+    ['Task Categories & Hub', 'Sidebar se Shopping, Swiggy, Movie, UPI ya Tasks Hub chunein.'],
+    ['Personalization & Memory', 'Apni bhasha aur saved contacts yahan manage karein.'],
   ],
   en: [
-    ['Mic Button', 'Tap here to speak in your preferred language.'],
-    ['Camera & Photo', 'Open the camera or upload a photo to ask about it.'],
-    ['Chat / Voice Mode', 'Switch between Chat Mode and Voice Mode here.'],
-    ['Text Input', 'You can also type your message here anytime.'],
-    ['Personalization & Memory', 'Manage your language, name, and saved contacts here.'],
+    ['Square Voice Button', 'Tap the center square button to speak hands-free — no wake keyword needed.'],
+    ['Camera Scanner', 'Use the left camera button to snap photos of bills, medicines, or products.'],
+    ['Media Attachments', 'Use the right button to attach and upload photos or documents from your device.'],
+    ['Task Categories & Hub', 'Switch tasks in the sidebar: Shopping, Swiggy, Movies, UPI, or Tasks Hub.'],
+    ['Personalization & Memory', 'Manage your preferred language, profile, and saved contacts here.'],
   ],
   hi: [
-    ['माइक बटन', 'अपनी भाषा में बोलने के लिए यहाँ दबाएं।'],
-    ['कैमरा और फोटो', 'यहाँ से कैमरा खोलें या फोटो भेजकर पूछें।'],
-    ['चैट / वॉइस मोड', 'यहाँ से चैट या वॉइस मोड बदलें।'],
-    ['टेक्स्ट बॉक्स', 'आप यहाँ टाइप करके भी पूछ सकते हैं।'],
-    ['पर्सनलाइजेशन और मेमोरी', 'अपनी भाषा, नाम और सेव किए गए कॉन्टैक्ट्स यहाँ देखें।'],
+    ['स्क्वायर वॉइस बटन', 'बीच के चौकोर वॉइस बटन को दबाएं और सीधे बोलें — किसी कीवर्ड की आवश्यकता नहीं।'],
+    ['कैमरा स्कैनर', 'बाएं कैमरा बटन से बिल या दवाई के पर्चे की फोटो खींचें।'],
+    ['मीडिया अटैचमेंट', 'दाएं अटैचमेंट बटन से गैलरी से फोटो या फाइल अपलोड करें।'],
+    ['टास्क कैटेगरी और हब', 'साइडबार से शॉपिंग, स्विगी, मूवी, यूपीआई या टास्क हब चुनें।'],
+    ['पर्सनलाइजेशन और मेमोरी', 'अपनी भाषा और सेव किए गए कॉन्टैक्ट्स यहाँ मैनेज करें।'],
   ],
   te: [
-    ['మైక్ బటన్', 'మీ భాషలో మాట్లాడటానికి ఇక్కడ నొక్కండి.'],
-    ['కెమెరా & ఫోటో', 'కెమెరా తెరవడానికి లేదా ఫోటో పంపడానికి ఇక్కడ నొక్కండి.'],
-    ['చాట్ / వాయిస్ మోడ్', 'ఇక్కడి నుండి చాట్ లేదా వాయిస్ మోడ్ మార్చండి.'],
-    ['టెక్స్ట్ బాక్స్', 'మీరు ఇక్కడ టైప్ చేసి కూడా అడగవచ్చు.'],
-    ['పర్సనలైజేషన్ & మెమరీ', 'మీ భాష, పేరు మరియు కాంటాక్ట్స్ ఇక్కడ చూడండి.'],
+    ['స్క్వేర్ వాయిస్ బటన్', 'మధ్యలో ఉన్న స్క్వేర్ వాయిస్ బటన్‌ను నొక్కి నేరుగా మాట్లాడండి — కీవర్డ్ అవసరం లేదు.'],
+    ['కెమెరా స్కానర్', 'ఎడమవైపు కెమెరా బటన్ ద్వారా బిల్లులు లేదా ప్రిస్క్రిప్షన్ ఫోటోలు తీయండి.'],
+    ['మీడియా అటాచ్‌మెంట్', 'కుడివైపు అటాచ్ బటన్ ద్వారా ఫోటోలు లేదా ఫైళ్లను అప్‌లోడ్ చేయండి.'],
+    ['టాస్క్ కేటగిరీలు & హబ్', 'సైడ్‌బార్ నుండి షాపింగ్, స్విగ్గీ, సినిమా, యూపీఐ లేదా టాస్క్స్ హబ్ ఎంచుకోండి.'],
+    ['పర్సనలైజేషన్ & మెమరీ', 'మీ భాష మరియు కాంటాక్ట్స్ ఇక్కడ మేనేజ్ చేయండి.'],
   ],
   tenglish: [
-    ['Mic Button', 'Mee bhashalo matladadaniki ikkada tap cheyandi.'],
-    ['Camera & Photo', 'Camera open chesi photo pampi adagochu.'],
-    ['Chat / Voice Mode', 'Chat Mode leda Voice Mode ikkada marchavachu.'],
-    ['Text Box', 'Type chesi kooda adagochu.'],
-    ['Personalization & Memory', 'Mee language, name, contacts ikkada manage cheyandi.'],
+    ['Square Voice Button', 'Center square button tap chesi direct ga matladandi — keyword avasaram ledu.'],
+    ['Camera Scanner', 'Left camera button tho bills or prescription photos theeyandi.'],
+    ['Media Attachments', 'Right attachment button tho gallery photos upload cheyandi.'],
+    ['Task Categories & Hub', 'Sidebar lo Shopping, Swiggy, Movie, UPI leda Tasks Hub select cheyandi.'],
+    ['Personalization & Memory', 'Mee language mariyu saved contacts ikkada manage cheyandi.'],
   ],
   ta: [
-    ['மைக் பொத்தான்', 'உங்கள் மொழியில் பேச இங்கே தட்டவும்.'],
-    ['கேமரா & புகைப்படம்', 'கேமராவைத் திறக்க அல்லது புகைப்படம் அனுப்ப இங்கே தட்டவும்.'],
-    ['அரட்டை / குரல் பயன்முறை', 'இங்கிருந்து அரட்டை அல்லது குரல் பயன்முறையை மாற்றவும்.'],
-    ['உரை பெட்டி', 'நீங்கள் இங்கே தட்டச்சு செய்தும் கேட்கலாம்.'],
-    ['தனிப்பயனாக்கம் & நினைவகம்', 'உங்கள் மொழி, பெயர் மற்றும் தொடர்புகளை இங்கே பார்க்கவும்.'],
+    ['சதுர குரல் பொத்தான்', 'மையத்தில் உள்ள சதுர குரல் பொத்தானைத் தட்டி நேரடியாகப் பேசுங்கள்.'],
+    ['கேமரா ஸ்கேனர்', 'இடது கேமரா பொத்தான் மூலம் பில்கள் அல்லது மருந்துச் சீட்டுகளைப் படம் பிடிக்கவும்.'],
+    ['ஊடக இணைப்புகள்', 'வலது இணைப்பு பொத்தான் மூலம் கேலரி புகைப்படங்களை பதிவேற்றவும்.'],
+    ['பணி பிரிவுகள் & மையம்', 'ஷாப்பிங், ஸ்விகி, சினிமா, UPI அல்லது பணிகள் மையத்தை தேர்ந்தெடுக்கவும்.'],
+    ['தனிப்பயனாக்கம் & நினைவகம்', 'உங்கள் மொழி மற்றும் தொடர்புகளை இங்கே நிர்வகிக்கவும்.'],
   ],
   tanglish: [
-    ['Mic Button', 'Unga bhashaila pesa inge tap pannunga.'],
-    ['Camera & Photo', 'Camera open panni photo anuppi kekkalam.'],
-    ['Chat / Voice Mode', 'Chat Mode illana Voice Mode inge maathalam.'],
-    ['Text Box', 'Type panniyum kekkalam.'],
-    ['Personalization & Memory', 'Unga language, name, contacts inge manage pannunga.'],
+    ['Square Voice Button', 'Center square button tap panni direct ah pesunga — keyword theva illa.'],
+    ['Camera Scanner', 'Left camera button la bill or photo snap pannunga.'],
+    ['Media Attachments', 'Right attachment button la gallery photos upload pannunga.'],
+    ['Task Categories & Hub', 'Sidebar la Shopping, Swiggy, Movie, UPI tasks select pannunga.'],
+    ['Personalization & Memory', 'Unga language and contacts inge manage pannunga.'],
   ],
   kn: [
-    ['ಮೈಕ್ ಬಟನ್', 'ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಲು ಇಲ್ಲಿ ಒತ್ತಿರಿ.'],
-    ['ಕ್ಯಾಮೆರಾ ಮತ್ತು ಫೋಟೋ', 'ಕ್ಯಾಮೆರಾ ತೆರೆಯಲು ಅಥವಾ ಫೋಟೋ ಕಳುಹಿಸಲು ಇಲ್ಲಿ ಒತ್ತಿರಿ.'],
-    ['ಚಾಟ್ / ವಾಯ್ಸ್ ಮೋಡ್', 'ಇಲ್ಲಿಂದ ಚಾಟ್ ಅಥವಾ ವಾಯ್ಸ್ ಮೋಡ್ ಬದಲಾಯಿಸಿ.'],
-    ['ಟೆಕ್ಸ್ಟ್ ಬಾಕ್ಸ್', 'ನೀವು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿಯೂ ಕೇಳಬಹುದು.'],
-    ['ಪರ್ಸನಲೈಸೇಶನ್ ಮತ್ತು ಮೆಮೊರಿ', 'ನಿಮ್ಮ ಭಾಷೆ, ಹೆಸರು ಮತ್ತು ಕಾಂಟ್ಯಾಕ್ಟ್ಸ್ ಇಲ್ಲಿ ನೋಡಿ.'],
+    ['ಸ್ಕ್ವೇರ್ ಧ್ವನಿ ಬಟನ್', 'ಮಧ್ಯದ ಚೌಕ ಧ್ವನಿ ಬಟನ್ ಒತ್ತಿ ನೇರವಾಗಿ ಮಾತನಾಡಿ — ಕೀವರ್ಡ್ ಅಗತ್ಯವಿಲ್ಲ.'],
+    ['ಕ್ಯಾಮೆರಾ ಸ್ಕ್ಯಾನರ್', 'ಎಡ ಕ್ಯಾಮೆರಾ ಬಟನ್‌ನಿಂದ ಬಿಲ್ ಅಥವಾ ಔಷಧ ಚೀಟಿ ಫೋಟೋ ತೆಗೆಯಿರಿ.'],
+    ['ಮಾಧ್ಯಮ ಲಗತ್ತುಗಳು', 'ಬಲ ಲಗತ್ತು ಬಟನ್‌ನಿಂದ ಗ್ಯಾಲರಿ ಫೋಟೋಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.'],
+    ['ಟಾಸ್ಕ್ ವರ್ಗಗಳು & ಹಬ್', 'ಸೈಡ್‌ಬಾರ್‌ನಿಂದ ಶಾಪಿಂಗ್, ಸ್ವಿಗ್ಗಿ, ಚಲನಚಿತ್ರ, ಯುಪಿಐ ಆಯ್ಕೆಮಾಡಿ.'],
+    ['ಪರ್ಸನಲೈಸೇಶನ್ & ಮೆಮೊರಿ', 'ನಿಮ್ಮ ಭಾಷೆ ಮತ್ತು ಕಾಂಟ್ಯಾಕ್ಟ್‌ಗಳನ್ನು ಇಲ್ಲಿ ನಿರ್ವಹಿಸಿ.'],
   ],
   kanglish: [
-    ['Mic Button', 'Nimma bhashayalli mathanadalu illi tap maadi.'],
-    ['Camera & Photo', 'Camera open maadi photo kaluhisi kelabahudu.'],
-    ['Chat / Voice Mode', 'Chat Mode athava Voice Mode illi change maadi.'],
-    ['Text Box', 'Type maadi kooda kelabahudu.'],
-    ['Personalization & Memory', 'Nimma bhashe, hesaru, contacts illi manage maadi.'],
+    ['Square Voice Button', 'Center square button tap maadi direct aagi mathanadi — keyword beda.'],
+    ['Camera Scanner', 'Left camera button inda bills or photo thegeeri.'],
+    ['Media Attachments', 'Right attachment button inda gallery photos upload maadi.'],
+    ['Task Categories & Hub', 'Sidebar nalli Shopping, Swiggy, Movie, UPI tasks select maadi.'],
+    ['Personalization & Memory', 'Nimma bhashe and contacts illi manage maadi.'],
   ],
   mr: [
-    ['माइक बटण', 'तुमच्या भाषेत बोलण्यासाठी येथे दाबा.'],
-    ['कॅमेरा आणि फोटो', 'कॅमेरा उघडण्यासाठी किंवा फोटो पाठवण्यासाठी येथे दाबा.'],
-    ['चॅट / व्हॉइस मोड', 'येथून चॅट किंवा व्हॉइस मोड बदला.'],
-    ['टेक्स्ट बॉक्स', 'तुम्ही येथे टाइप करूनही विचारू शकता.'],
-    ['पर्सनलायझेशन आणि मेमरी', 'तुमची भाषा, नाव आणि सेव्ह केलेले कॉन्टॅक्ट्स येथे पहा.'],
+    ['चौकोनी व्हॉइस बटण', 'मध्यभागी असलेल्या चौकोनी व्हॉइस बटणावर टॅप करा आणि थेट बोला.'],
+    ['कॅमेरा स्कॅनर', 'डाव्या कॅमेरा बटणाने बिल किंवा प्रिस्क्रिप्शनचा फोटो काढा.'],
+    ['मीडिया संलग्नक', 'उजव्या बटणावरून गॅलरीतील फोटो अपलोड करा.'],
+    ['कार्य श्रेणी आणि हब', 'साइडबारवरून शॉपिंग, स्विगी, चित्रपट, यूपीआई निवडा.'],
+    ['वैयक्तिकरण आणि स्मृती', 'तुमची भाषा आणि सेव्ह केलेले संपर्क येथे व्यवस्थापित करा.'],
   ],
 };
 
 export function getTourSteps(uiLang = 'hinglish') {
   const copy = TOUR_TEXT[uiLang] || TOUR_TEXT.hinglish;
-  const selectors = ['#tour-mic', '.attach-wrap', '.mode-switch', '.text-mode-input', '#tour-personalization'];
-  return selectors.map((element, idx) => ({
-    element,
-    popover: { title: copy[idx][0], description: copy[idx][1] },
-  }));
+  const selectors = ['#tour-mic', '#tour-camera', '#tour-attach', '#tour-categories', '#tour-personalization'];
+  return selectors
+    .map((element, idx) => ({
+      element,
+      popover: { title: copy[idx][0], description: copy[idx][1] },
+    }))
+    .filter((step) => {
+      if (typeof document === 'undefined') return true;
+      return Boolean(document.querySelector(step.element));
+    });
 }
 
 /**

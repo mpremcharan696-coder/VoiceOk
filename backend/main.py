@@ -117,9 +117,36 @@ def root():
 
 @app.get("/health")
 def health():
+    groq_set = bool(os.getenv("GROQ_API_KEY", "").strip())
+    tavily_set = bool(os.getenv("TAVILY_API_KEY", "").strip())
+    cloudinary_set = bool(os.getenv("CLOUDINARY_CLOUD_NAME", "").strip())
     return {
         "status": "ok",
-        "smart_mode": bool(os.getenv("GROQ_API_KEY", "").strip()),
+        "service": "voiceOK Backend",
+        "smart_mode": groq_set,
+        "search_live": tavily_set,
+        "cloudinary": cloudinary_set,
+        "render_deployed": bool(os.getenv("RENDER", "").strip()),
+    }
+
+
+@app.get("/api/config")
+@app.get("/config")
+def get_config():
+    groq_set = bool(os.getenv("GROQ_API_KEY", "").strip())
+    tavily_set = bool(os.getenv("TAVILY_API_KEY", "").strip())
+    cloudinary_set = bool(os.getenv("CLOUDINARY_CLOUD_NAME", "").strip())
+    swiggy_set = bool(os.getenv("SWIGGY_CLIENT_ID", "").strip())
+    return {
+        "status": "ok",
+        "backend": "voiceok-backend",
+        "render_host": os.getenv("RENDER_EXTERNAL_HOSTNAME", "local"),
+        "features": {
+            "smart_mode": groq_set,
+            "live_search": tavily_set,
+            "media_upload": cloudinary_set,
+            "swiggy_mcp": swiggy_set,
+        },
     }
 
 

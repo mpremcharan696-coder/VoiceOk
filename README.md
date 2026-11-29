@@ -140,6 +140,22 @@ CLOUDINARY_API_SECRET=your_cloudinary_secret
 
 ---
 
+## ☁️ Deploy to Render (Cloud Hosting with Environment Variables)
+
+The repository includes a ready-to-use **`render.yaml` Blueprint** for 1-click deployment on [Render](https://render.com):
+
+1. **Push your code to a public GitHub repository.**
+2. Go to [Render Dashboard](https://dashboard.render.com/) → **New** → **Blueprint**.
+3. Select your GitHub repository. Render will automatically configure both services:
+   - **`voiceok-backend`**: FastAPI Python web service. Enter your secret keys (`GROQ_API_KEY`, `TAVILY_API_KEY`, `CLOUDINARY_*`) in the Render Environment Variables tab.
+   - **`voiceok-frontend`**: Vite React static site. Render automatically links `VITE_BACKEND_URL` to your backend host.
+4. **Live Hosted Site & Docker Integration:**
+   - The live website automatically communicates with the Render backend where your API keys are securely managed.
+   - You can also run the local Docker container connected to the live Render backend by setting `VITE_BACKEND_URL=https://your-backend.onrender.com` in `docker-compose.yml` or setting the Cloud Backend Server URL in the app's **Personalization & Memory** settings.
+   - **Zero API keys are hardcoded in Docker, git, or client code.**
+
+---
+
 ## 🔒 Safety & Privacy
 
 1. **Non-Custodial Payments:** voiceOK never stores credit card details, bank credentials, or UPI PINs. All payment execution occurs in the user's official UPI app (GPay, PhonePe, Paytm).

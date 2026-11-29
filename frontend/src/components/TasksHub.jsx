@@ -12,6 +12,7 @@ import {
   Settings,
   LogOut,
   ChevronRight,
+  Compass,
 } from 'lucide-react';
 
 export const TASK_DEFINITIONS = [
@@ -140,6 +141,7 @@ export default function TasksHub({
   onSelectTask,
   onOpenSettings,
   onLogout,
+  onStartTour,
   listening,
   isAwake = false,
   wakeWord = 'voiceOK',
@@ -197,6 +199,19 @@ export default function TasksHub({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {onStartTour && (
+            <button
+              type="button"
+              id="hub-tour-btn"
+              className="btn-secondary"
+              onClick={onStartTour}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.88rem' }}
+              title="Take Interactive Tour"
+            >
+              <Compass size={16} />
+              <span>Take Tour</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn-secondary"

@@ -1,0 +1,51 @@
+services:
+  # 1. voiceOK FastAPI Backend Service (Python 3.11)
+  - type: web
+    name: voiceok-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_UPLOAD_PRESET
+        sync: false
+      - key: SWIGGY_CLIENT_ID
+        sync: false
+      - key: SWIGGY_CLIENT_SECRET
+        sync: false
+      - key: SWIGGY_REDIRECT_URI
+        sync: false
+
+  # 2. voiceOK Vite React Frontend Static Site
+  - type: web
+    name: voiceok-frontend
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_BACKEND_URL
+        fromService:
+          type: web
+          name: voiceok-backend
+          property: host

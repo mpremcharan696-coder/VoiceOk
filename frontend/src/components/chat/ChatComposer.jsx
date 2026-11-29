@@ -78,6 +78,7 @@ export default function ChatComposer({
       }}>
         {/* Left: Camera Option */}
         <button
+          id="tour-camera"
           type="button"
           onClick={onCameraClick}
           title="Take photo with camera"
@@ -183,6 +184,7 @@ export default function ChatComposer({
 
         {/* Right: Attachments Option */}
         <button
+          id="tour-attach"
           type="button"
           onClick={onAttachClick}
           title="Attach photo or media file"

@@ -14,6 +14,7 @@ import {
   ArrowLeft,
   LayoutGrid,
   Trash2,
+  Compass,
 } from 'lucide-react';
 import BrowserNotice from './components/BrowserNotice';
 import CaptionBar from './components/CaptionBar';
@@ -30,7 +31,7 @@ import TasksHub, { TASK_DEFINITIONS } from './components/TasksHub';
 import ThinkingStatus from './components/chat/ThinkingStatus';
 import ChatComposer from './components/chat/ChatComposer';
 import ChatMessage from './components/chat/ChatMessage';
-import { useBackend } from './hooks/useBackend';
+import { useBackend, getBackendUrl } from './hooks/useBackend';
 import { useSpeechIn } from './hooks/useSpeechIn';
 import { useSpeechOut } from './hooks/useSpeechOut';
 import { getActiveUser, setActiveUserId, upsertUser } from './lib/authStore';
@@ -143,19 +144,38 @@ export default function App() {
   useEffect(() => { if (userId) saveMemorySummary(memorySummary, userId); }, [memorySummary, userId]);
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, processing]);
 
+  const startTour = useCallback(() => {
+    if (activeTaskId === null) {
+      setActiveTaskId('all');
+    }
+    setTimeout(() => {
+      const steps = getTourSteps(settings.uiLang);
+      if (!steps.length) return;
+      const tour = driver({
+        showProgress: true,
+        animate: true,
+        onHighlightStarted: (_el, step) => {
+          if (step?.popover?.description) speak(step.popover.description, settings.lang);
+        },
+        steps,
+        onDestroyed: () => setJustRegistered(false),
+      });
+      tour.drive();
+    }, 150);
+  }, [activeTaskId, settings.uiLang, settings.lang, speak]);
+
+  useEffect(() => {
+    window.__startTour = startTour;
+    return () => {
+      delete window.__startTour;
+    };
+  }, [startTour]);
+
   useEffect(() => {
     if (!activeUser || !justRegistered) return;
-    const tour = driver({
-      showProgress: true,
-      onHighlightStarted: (_el, step) => {
-        if (step?.popover?.description) speak(step.popover.description, settings.lang);
-      },
-      steps: getTourSteps(settings.uiLang),
-      onDestroyed: () => setJustRegistered(false),
-    });
-    const timer = setTimeout(() => tour.drive(), 300);
+    const timer = setTimeout(() => startTour(), 400);
     return () => clearTimeout(timer);
-  }, [activeUser, justRegistered]);
+  }, [activeUser, justRegistered, startTour]);
 
   const taskMessageCounts = useMemo(() => {
     const counts = {};
@@ -303,7 +323,7 @@ export default function App() {
       const controller = new AbortController();
       abortControllerRef.current = controller;
       try {
-        const backendUrl = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '');
+        const backendUrl = getBackendUrl();
 
         // 1. Differentiate SEND / SHARE intent vs EXPLICIT ANALYSIS / QUESTION intent
         const isSendShare = /\b(bhejo|bhej|send|share|forward|whatsapp|post|daal do|pahunchao)\b/i.test(trimmedText);
@@ -977,6 +997,7 @@ export default function App() {
             if (!listening) start();
             speak(`Haan, main sun raha hoon. Boliye!`, settings.lang);
           }}
+          onStartTour={startTour}
           taskMessageCounts={taskMessageCounts}
         />
 
@@ -990,6 +1011,7 @@ export default function App() {
             onDeleteMemory={(id) => setMemories((prev) => prev.filter((m) => m.id !== id))}
             onClearHistory={() => { setMessages([]); saveHistory([], userId); setMemorySummary(''); saveMemorySummary('', userId); }}
             onClose={() => setShowPersonalization(false)}
+            onStartTour={startTour}
           />
         )}
 
@@ -1048,6 +1070,7 @@ export default function App() {
               : 'voiceOK'}
           </h2>
           <button
+            id="tour-hub"
             type="button"
             className="sidebar-new-btn"
             onClick={() => setActiveTaskId(null)}
@@ -1058,7 +1081,7 @@ export default function App() {
         </div>
 
         {/* Task Switcher Section in Sidebar */}
-        <div className="sidebar-section">
+        <div id="tour-categories" className="sidebar-section">
           <p className="sidebar-title">Task Categories</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {TASK_DEFINITIONS.map((task) => {
@@ -1143,6 +1166,15 @@ export default function App() {
           <button
             type="button"
             className="btn-secondary"
+            onClick={startTour}
+            style={{ width: '100%', marginBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: '0.84rem' }}
+            title="Take Interactive Tour"
+          >
+            <Compass size={14} /> Guided Tour
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
             onClick={() => {
               setActiveUserId(null);
               setActiveUser(null);
@@ -1172,6 +1204,18 @@ export default function App() {
             >
               <ArrowLeft size={15} />
               <span>All Tasks</span>
+            </button>
+
+            <button
+              type="button"
+              id="topbar-tour-btn"
+              className="btn-secondary"
+              onClick={startTour}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', fontSize: '0.82rem' }}
+              title="Take Interactive Tour"
+            >
+              <Compass size={14} />
+              <span>Tour</span>
             </button>
 
             {currentTask && (
@@ -1517,6 +1561,7 @@ export default function App() {
           onDeleteMemory={(id) => setMemories((prev) => prev.filter((m) => m.id !== id))}
           onClearHistory={() => { setMessages([]); saveHistory([], userId); setMemorySummary(''); saveMemorySummary('', userId); }}
           onClose={() => setShowPersonalization(false)}
+          onStartTour={startTour}
         />
       )}
     </div>

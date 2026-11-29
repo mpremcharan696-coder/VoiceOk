@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Settings, X, Users, Trash2, Save, FileText } from 'lucide-react';
+import { Settings, X, Users, Trash2, Save, FileText, Compass } from 'lucide-react';
 import { parseContactsText } from '../lib/memoryStore';
 
 export default function PersonalizationModal({
@@ -11,12 +11,16 @@ export default function PersonalizationModal({
   onDeleteMemory,
   onClearHistory,
   onClose,
+  onStartTour,
 }) {
   const [wakeWord, setWakeWord] = useState(
     settings.wakeWord && settings.wakeWord.toLowerCase() !== 'dost' ? settings.wakeWord : 'voiceok'
   );
   const [lang, setLang] = useState(settings.lang || 'hi-IN');
   const [uiLang, setUiLang] = useState(settings.uiLang || 'hinglish');
+  const [backendUrl, setBackendUrl] = useState(
+    () => localStorage.getItem('voiceok_backend_url') || import.meta.env.VITE_BACKEND_URL || ''
+  );
   const fileRef = useRef(null);
 
   const handleImportClick = async () => {
@@ -37,6 +41,11 @@ export default function PersonalizationModal({
 
   const handleSave = (e) => {
     e.preventDefault();
+    if (backendUrl.trim()) {
+      localStorage.setItem('voiceok_backend_url', backendUrl.trim());
+    } else {
+      localStorage.removeItem('voiceok_backend_url');
+    }
     onSaveSettings({
       wakeWord: (wakeWord.trim().toLowerCase() !== 'dost' ? wakeWord.trim().toLowerCase() : 'voiceok') || 'voiceok',
       lang,
@@ -98,6 +107,15 @@ export default function PersonalizationModal({
               <option value="ta-IN">Tamil (ta-IN)</option>
               <option value="mr-IN">Marathi (mr-IN)</option>
             </select>
+          </label>
+          <label>
+            <span>Cloud Backend Server URL (Render / Local)</span>
+            <input
+              type="text"
+              value={backendUrl}
+              onChange={(e) => setBackendUrl(e.target.value)}
+              placeholder="e.g. https://voiceok-backend.onrender.com or http://localhost:8000"
+            />
           </label>
           <div className="modal-actions-row">
             <button type="submit" className="btn-primary">
@@ -165,6 +183,18 @@ export default function PersonalizationModal({
         )}
 
         <hr className="divider" />
+        <button
+          type="button"
+          id="btn-take-tour"
+          className="btn-secondary"
+          style={{ width: '100%', marginBottom: 10, fontSize: '0.9rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+          onClick={() => {
+            onClose();
+            if (onStartTour) onStartTour();
+          }}
+        >
+          <Compass size={15} /> Take Guided Tour
+        </button>
         <button type="button" className="btn-cancel" style={{ width: '100%', fontSize: '0.9rem' }} onClick={onClearHistory}>
           <Trash2 size={15} /> Clear Chat History
         </button>

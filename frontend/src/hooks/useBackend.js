@@ -2,7 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { matchIntent } from '../lib/intentMatcher';
 import { usableServerResult } from '../lib/serverResult';
 
-export const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '');
+export function getBackendUrl() {
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('voiceok_backend_url');
+    if (saved && saved.trim()) return saved.trim().replace(/\/$/, '');
+  }
+  return (import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '');
+}
+
+export const BACKEND_URL = getBackendUrl();
 
 const HEALTH_TIMEOUT_MS = 3000;
 const UNDERSTAND_TIMEOUT_MS = 15000;
@@ -20,7 +28,8 @@ export async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
 // True only when the server is reachable AND has an LLM key configured.
 async function checkSmartAvailable() {
   try {
-    const res = await fetchWithTimeout(`${BACKEND_URL}/health`, {}, HEALTH_TIMEOUT_MS);
+    const url = getBackendUrl();
+    const res = await fetchWithTimeout(`${url}/health`, {}, HEALTH_TIMEOUT_MS);
     if (!res.ok) return false;
     const data = await res.json();
     return Boolean(data && data.smart_mode);
@@ -54,10 +63,11 @@ export function useBackend() {
     return ok;
   }, []);
 
-  const understand = useCallback(async (text, lang = 'hi-IN', { history = [], memorySummary = '', assistantName = 'Dost', uiLang = 'hinglish' } = {}) => {
+  const understand = useCallback(async (text, lang = 'hi-IN', { history = [], memorySummary = '', assistantName = 'voiceOK', uiLang = 'hinglish' } = {}) => {
     if (smartMode) {
       try {
-        const res = await fetchWithTimeout(`${BACKEND_URL}/understand`, {
+        const url = getBackendUrl();
+        const res = await fetchWithTimeout(`${url}/understand`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -81,7 +91,8 @@ export function useBackend() {
   }, [smartMode]);
 
   return {
-    backendConfigured: Boolean(BACKEND_URL),
+    backendConfigured: Boolean(getBackendUrl()),
+    backendUrl: getBackendUrl(),
     smartMode,
     serverOk,
     toggleSmartMode,
