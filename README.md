@@ -90,21 +90,21 @@ If an optional feature requires an API key that is not set, voiceOK displays a c
 
 All automated tests can be run locally or inside the container:
 
-### 1. Frontend Unit Tests (41/41 passing)
+### 1. Frontend Unit Tests (44/44 passing)
 ```bash
 cd frontend
 npm install
 npm test
 ```
-*Validates intent matcher, numeral conversions, multi-language speech triggers, and safety limit handlers.*
+*Validates intent matcher, numeral conversions, multi-language speech triggers, safety limit handlers, and honest non-overclaiming card copy.*
 
-### 2. Backend Logic Unit Tests
+### 2. Backend Logic Unit Tests (20/20 passing)
 ```bash
 pip install -r backend/requirements.txt
 cd backend
 python ../tests/backend_test.py
 ```
-*Validates amount parsing (commas, floats, negative values, words) and request schema validators without needing external keys.*
+*Validates amount parsing, keyless grocery/shopping/movie fallbacks, Swiggy MCP tolerant parser, snippet price validation, and token security without needing external keys.*
 
 ### 3. Backend End-to-End Smoke Test
 ```bash
@@ -115,7 +115,7 @@ bash tests/smoke_test.sh
 
 ### 4. Secret Scan
 ```bash
-bash tests/secret_scan.sh
+python tests/secret_scan.py
 ```
 *Ensures 0 API keys or private credentials exist in the committed code.*
 
