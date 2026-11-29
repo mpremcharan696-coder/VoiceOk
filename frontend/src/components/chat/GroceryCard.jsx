@@ -33,7 +33,17 @@ function cleanSwiggyQuery(rawName) {
 export default function GroceryCard({ data }) {
   if (!data) return null;
 
-  const { provider = 'Swiggy Instamart', eta = '10-15 mins', delivery_fee = 'FREE', items = [], total = '', order_url = '' } = data;
+  const {
+    provider = 'Swiggy Instamart',
+    eta = '',
+    delivery_fee = '',
+    items = [],
+    total = '',
+    order_url = '',
+    is_demo = false,
+  } = data;
+
+  const isDemoOrSearch = is_demo || data.source?.includes('Open Swiggy') || !total;
 
   return (
     <div className="deal-card grocery-deal-card" style={{
@@ -50,37 +60,43 @@ export default function GroceryCard({ data }) {
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', fontWeight: 700, color: '#fc8019' }}>
           <ShoppingCart size={16} color="#fc8019" />
           <span>{provider.toUpperCase()}</span>
-          <span style={{ fontSize: '0.68rem', fontWeight: 600, color: '#686256', background: 'var(--border-subtle)', padding: '1px 5px', borderRadius: 4 }}>
-            MCP
-          </span>
+          {isDemoOrSearch && (
+            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#b45309', background: '#fef3c7', border: '1px solid #fde68a', padding: '1px 6px', borderRadius: 4 }}>
+              Demo
+            </span>
+          )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            background: '#fff4eb',
-            color: '#fc8019',
-            padding: '2px 8px',
-            borderRadius: 'var(--radius-full)',
-            border: '1px solid #ffd4b8',
-          }}>
-            <Zap size={11} fill="#fc8019" />
-            {eta}
-          </span>
-          <span style={{
-            fontSize: '0.72rem',
-            fontWeight: 700,
-            color: 'var(--confirm)',
-            background: 'var(--confirm-bg)',
-            padding: '2px 6px',
-            borderRadius: 'var(--radius-full)',
-            border: '1px solid var(--confirm-border)',
-          }}>
-            {delivery_fee} Delivery
-          </span>
+          {eta && (
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              background: '#fff4eb',
+              color: '#fc8019',
+              padding: '2px 8px',
+              borderRadius: 'var(--radius-full)',
+              border: '1px solid #ffd4b8',
+            }}>
+              <Zap size={11} fill="#fc8019" />
+              {eta}
+            </span>
+          )}
+          {delivery_fee && (
+            <span style={{
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              color: 'var(--confirm)',
+              background: 'var(--confirm-bg)',
+              padding: '2px 6px',
+              borderRadius: 'var(--radius-full)',
+              border: '1px solid var(--confirm-border)',
+            }}>
+              {delivery_fee} Delivery
+            </span>
+          )}
         </div>
       </div>
 
@@ -141,9 +157,9 @@ export default function GroceryCard({ data }) {
                       transition: 'all 0.15s ease',
                       boxShadow: '0 1px 2px rgba(234, 88, 12, 0.1)',
                     }}
-                    title={`Order ${item.name} separately on Swiggy Instamart`}
+                    title={`Open ${item.name} on Swiggy Instamart`}
                   >
-                    <span>Order</span>
+                    <span>Open</span>
                     <ExternalLink size={12} />
                   </a>
                 </div>
@@ -162,9 +178,11 @@ export default function GroceryCard({ data }) {
         borderTop: '1px solid var(--border-subtle)',
       }}>
         <div>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Estimated Total</span>
-          <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-            {total || 'Ready to order'}
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            {total ? 'Estimated Total' : 'Swiggy Instamart'}
+          </span>
+          <div style={{ fontSize: total ? '1.15rem' : '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+            {total || 'Open Swiggy to see prices'}
           </div>
         </div>
 
@@ -187,7 +205,7 @@ export default function GroceryCard({ data }) {
               boxShadow: '0 2px 6px rgba(252, 128, 25, 0.3)',
             }}
           >
-            <span>Order on Instamart</span>
+            <span>Open Swiggy</span>
             <ExternalLink size={14} />
           </a>
         )}

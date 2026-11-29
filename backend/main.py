@@ -76,6 +76,7 @@ class UnderstandRequest(BaseModel):
     history: list[dict[str, str]] = Field(default_factory=list)
     memory_summary: str = Field(default="", max_length=2000)
     assistant_name: str = Field(default="VoiceOK", max_length=40)
+    swiggy_token: Optional[str] = Field(default=None, max_length=2000)
 
     # Trim instead of rejecting, so long chat history never makes a request fail.
     @field_validator("history", mode="before")
@@ -200,7 +201,8 @@ def understand(request: Request, payload: UnderstandRequest):
             result["reply"] = shop_data["speech_summary"]
     elif result.get("intent") == "grocery":
         q = result.get("query") or payload.text
-        groc_data = search_groceries_swiggy(q, payload.lang, payload.ui_lang)
+        user_swiggy_token = payload.swiggy_token or request.headers.get("x-swiggy-token")
+        groc_data = search_groceries_swiggy(q, payload.lang, payload.ui_lang, swiggy_token=user_swiggy_token)
         result["grocery_data"] = groc_data
         if groc_data.get("speech_summary"):
             result["reply"] = groc_data["speech_summary"]

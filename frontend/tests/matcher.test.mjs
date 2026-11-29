@@ -3,6 +3,8 @@ import { matchIntent } from '../src/lib/intentMatcher.js';
 import { toDigits } from '../src/lib/numberWords.js';
 import { usableServerResult } from '../src/lib/serverResult.js';
 import { demoAnswer } from '../src/lib/demoAnswers.js';
+import { ALL_TASK_DEFINITIONS, TASK_DEFINITIONS, filterTasks } from '../src/components/TasksHub.jsx';
+import { TASK_GUIDES } from '../src/components/TaskCopilot.jsx';
 
 let failed = 0;
 function check(name, fn) {
@@ -65,6 +67,50 @@ check('server result: good result is used', () => assert.equal(usableServerResul
 check('demo answer for dam is labelled demo', () => assert.match(demoAnswer('dam mein paani kitna hai'), /Demo data/));
 check('no demo answer for unknown topics', () => assert.equal(demoAnswer('cricket score'), null));
 
-const total = CASES.length + 8;
+const BANNED_PHRASES = [
+  'live prices',
+  'lowest-deal badges',
+  'seat availability',
+  'book tickets',
+  '10-15 Min Delivery (MCP)',
+  '10-15 Min Delivery',
+  'cart khol diya hai',
+  'Ctrl+V',
+  'Pay 1000 to electricity bill',
+];
+
+check('frontend card text contains no banned phrases', () => {
+  const hubJson = JSON.stringify(ALL_TASK_DEFINITIONS).toLowerCase();
+  for (const phrase of BANNED_PHRASES) {
+    assert.ok(!hubJson.includes(phrase.toLowerCase()), `Card definitions contain banned phrase: ${phrase}`);
+  }
+});
+
+check('frontend guide text contains no banned phrases', () => {
+  const guideJson = JSON.stringify(TASK_GUIDES).toLowerCase();
+  for (const phrase of BANNED_PHRASES) {
+    assert.ok(!guideJson.includes(phrase.toLowerCase()), `Guides contain banned phrase: ${phrase}`);
+  }
+});
+
+check('VITE_ENABLE_EXTRA_TASKS filters shopping, grocery, and movie tasks', () => {
+  const withExtra = filterTasks(ALL_TASK_DEFINITIONS, true);
+  assert.equal(withExtra.length, 7);
+  assert.ok(withExtra.some((t) => t.id === 'shopping'));
+  assert.ok(withExtra.some((t) => t.id === 'grocery'));
+  assert.ok(withExtra.some((t) => t.id === 'movie'));
+
+  const withoutExtra = filterTasks(ALL_TASK_DEFINITIONS, false);
+  assert.equal(withoutExtra.length, 4);
+  assert.ok(!withoutExtra.some((t) => t.id === 'shopping'));
+  assert.ok(!withoutExtra.some((t) => t.id === 'grocery'));
+  assert.ok(!withoutExtra.some((t) => t.id === 'movie'));
+  assert.ok(withoutExtra.some((t) => t.id === 'upi'));
+  assert.ok(withoutExtra.some((t) => t.id === 'whatsapp'));
+  assert.ok(withoutExtra.some((t) => t.id === 'youtube'));
+  assert.ok(withoutExtra.some((t) => t.id === 'general'));
+});
+
+const total = CASES.length + 11;
 console.log(failed ? `\n${failed} of ${total} checks FAILED` : `All ${total} checks passed`);
 process.exit(failed ? 1 : 0);

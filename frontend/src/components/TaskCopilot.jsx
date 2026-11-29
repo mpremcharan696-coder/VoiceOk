@@ -1,66 +1,75 @@
 import { useState, useEffect } from 'react';
 import { ExternalLink, CheckCircle2, Circle, ArrowRight, Volume2, Sparkles, X, Minimize2, Radio } from 'lucide-react';
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export const TASK_GUIDES = {
   grocery: {
     title: 'Swiggy Instamart Order Guide',
     provider: 'Swiggy Instamart',
     steps: [
-      { id: 1, title: 'Open Cart & Check Items', desc: 'Verify all items and quantities in your Swiggy Instamart cart.' },
-      { id: 2, title: 'Confirm Delivery Address', desc: 'Select your Home or Work delivery location.' },
-      { id: 3, title: 'Apply Coupons & Pay', desc: 'Select UPI or Card and complete payment. Delivery arrives in 10-15 mins!' },
+      { id: 1, title: 'Open Swiggy Link', desc: 'Tap the link to open Swiggy Instamart in your app or browser.' },
+      { id: 2, title: 'Check Items & Address', desc: 'Verify your items, prices, and delivery location on Swiggy.' },
+      { id: 3, title: 'Complete on Swiggy', desc: 'Tap the link, then finish your order and payment in the official app.' },
     ],
-    voiceIntro: 'Maine Swiggy Instamart cart khol diya hai. Pehle apne items check karein, phir delivery address confirm karein.',
+    voiceIntro: 'Swiggy Instamart link taiyaar hai. Link par tap karke official app mein order pura karein.',
   },
   shopping: {
-    title: 'Deal Checkout Guide',
-    provider: 'E-Commerce Deal',
+    title: 'Product Deal Guide',
+    provider: 'Retailer Deal',
     steps: [
-      { id: 1, title: 'Verify Best Deal Price', desc: 'Check that the discounted deal price and seller rating match.' },
-      { id: 2, title: 'Select Delivery Address', desc: 'Choose your preferred shipping address and delivery date.' },
-      { id: 3, title: 'Place Order', desc: 'Click Buy Now and finish payment with UPI or COD.' },
+      { id: 1, title: 'Open Retailer Link', desc: 'Tap the link to view the product on the official retailer site.' },
+      { id: 2, title: 'Verify Price & Seller', desc: 'Review current prices, seller rating, and delivery options.' },
+      { id: 3, title: 'Complete on Site', desc: 'Tap the link, then finish on the official site.' },
     ],
-    voiceIntro: 'Deal page khol diya hai. Price aur seller rating verify karke Buy Now par tap karein.',
+    voiceIntro: 'Product search link taiyaar hai. Link par tap karke official site par price check karein aur order karein.',
   },
   movie: {
-    title: 'Cinema Booking Guide',
-    provider: 'BookMyShow & Cinema',
+    title: 'BookMyShow Guide',
+    provider: 'BookMyShow',
     steps: [
-      { id: 1, title: 'Select Theater & Showtime', desc: 'Pick your preferred cinema hall and showtime slot.' },
-      { id: 2, title: 'Choose Your Seats', desc: 'Select your seats (Recliner, Prime, or Classic).' },
-      { id: 3, title: 'Confirm & Pay', desc: 'Enter mobile number for ticket SMS/WhatsApp and complete payment.' },
+      { id: 1, title: 'Open BookMyShow', desc: 'Tap the link to open official showtimes on BookMyShow.' },
+      { id: 2, title: 'Select Theatre & Time', desc: 'Pick your preferred cinema hall and showtime.' },
+      { id: 3, title: 'Select Seats & Pay', desc: 'Tap the link, then finish in the official app.' },
     ],
-    voiceIntro: 'Showtimes khol diye hain. Theater aur time slot chunein, phir apni seats select karein.',
+    voiceIntro: 'BookMyShow link taiyaar hai. Tap karke official site par showtimes check karein.',
   },
   upi: {
     title: 'UPI Payment Guide',
     provider: 'UPI Payments',
     steps: [
-      { id: 1, title: 'Open UPI App', desc: 'Google Pay, PhonePe, or Paytm opens automatically with payment details.' },
+      { id: 1, title: 'Open UPI App', desc: 'Google Pay, PhonePe, or Paytm opens with payment details.' },
       { id: 2, title: 'Verify Payee & Amount', desc: 'Double check the recipient name and amount.' },
-      { id: 3, title: 'Enter UPI PIN', desc: 'Enter your secret UPI PIN in your bank app to complete transfer.' },
+      { id: 3, title: 'Enter UPI PIN', desc: 'Tap the link, then finish in the official bank app with your UPI PIN.' },
     ],
-    voiceIntro: 'UPI app khul gaya hai. Recipient name aur amount check karke apna UPI PIN enter karein.',
+    voiceIntro: 'UPI link taiyaar hai. Recipient name aur amount check karke apna UPI PIN enter karein.',
   },
   whatsapp: {
-    title: 'WhatsApp Message & Media Guide',
+    title: 'WhatsApp Messaging Guide',
     provider: 'WhatsApp',
     steps: [
-      { id: 1, title: 'Open WhatsApp Chat', desc: 'Click to open the chat with your recipient.' },
-      { id: 2, title: 'Attach or Paste Photo', desc: 'If photo was copied, press Ctrl+V (or tap Attach on phone).' },
-      { id: 3, title: 'Send Message', desc: 'Review message/media and tap Send!' },
+      { id: 1, title: 'Open WhatsApp Chat', desc: 'Tap the link to open the chat with your recipient.' },
+      { id: 2, title: 'Review Message / Media', desc: 'Review the drafted message or tap Attach to add a photo.' },
+      { id: 3, title: 'Send Message', desc: 'Tap the link, then finish in the official app by tapping Send.' },
     ],
-    voiceIntro: 'WhatsApp link taiyaar hai. Click karke kholiye, main aapko aage step-by-step guide karunga.',
+    voiceIntro: 'WhatsApp link taiyaar hai. Link par tap karke official app mein message bhejein.',
   },
   youtube: {
     title: 'YouTube Playback Guide',
-    provider: 'YouTube Music',
+    provider: 'YouTube',
     steps: [
-      { id: 1, title: 'Open Player', desc: 'Click to open YouTube / Music with your query loaded.' },
-      { id: 2, title: 'Select Track', desc: 'Tap the top track or video to begin playback.' },
-      { id: 3, title: 'Control Hands-Free', desc: 'Call "voiceOK" anytime to pause or play next song.' },
+      { id: 1, title: 'Open YouTube', desc: 'Tap the link to open YouTube search results.' },
+      { id: 2, title: 'Select Video', desc: 'Tap the video or track you want to play.' },
+      { id: 3, title: 'Play Video', desc: 'Tap the link, then finish in the official app.' },
     ],
-    voiceIntro: 'YouTube khol diya hai. Click kijiye aur top track play karein, main guide karunga.',
+    voiceIntro: 'YouTube link taiyaar hai. Tap karke official app mein video play karein.',
   },
 };
 
@@ -122,26 +131,32 @@ export default function TaskCopilot({
         container.style.color = '#1b1914';
         container.style.minHeight = '100vh';
 
+        const safeWakeWord = escapeHtml(wakeWord);
+        const safeTitle = escapeHtml(guide.title);
+        const currentStepObj = guide.steps[currentStep - 1] || guide.steps[0];
+        const safeStepTitle = escapeHtml(currentStepObj?.title || '');
+        const safeStepDesc = escapeHtml(currentStepObj?.desc || '');
+
         container.innerHTML = `
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <div style="font-weight:700; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
-              <span>🎙️ ${wakeWord} Copilot</span>
+              <span>🎙️ ${safeWakeWord} Copilot</span>
             </div>
-            <span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:12px; font-weight:600;">Live Guidance</span>
+            <span style="font-size:0.75rem; background:#ecfdf5; color:#065f46; padding:2px 8px; border-radius:12px; font-weight:600;">Guidance</span>
           </div>
           <div style="font-size:0.85rem; font-weight:600; color:#1b1914; margin-bottom:12px;">
-            ${guide.title}
+            ${safeTitle}
           </div>
           <div style="background:#fff; border:1px solid #dcd3c1; border-radius:12px; padding:12px; margin-bottom:14px;">
             <div style="font-weight:700; color:#15803d; font-size:0.85rem; margin-bottom:4px;">
-              Step ${currentStep} of ${guide.steps.length}: ${guide.steps[currentStep - 1].title}
+              Step ${currentStep} of ${guide.steps.length}: ${safeStepTitle}
             </div>
             <div style="font-size:0.8rem; color:#686256;">
-              ${guide.steps[currentStep - 1].desc}
+              ${safeStepDesc}
             </div>
           </div>
           <div style="font-size:0.76rem; color:#8a8273; margin-bottom:16px;">
-            Say <em>"${wakeWord}, next step"</em> or <em>"${wakeWord}, ho gaya"</em> anytime.
+            Say <em>"${safeWakeWord}, next step"</em> or <em>"${safeWakeWord}, ho gaya"</em> anytime.
           </div>
           <button id="pip-next-btn" style="width:100%; padding:10px; background:#f5b800; border:none; border-radius:8px; font-weight:700; cursor:pointer;">
             ${currentStep < guide.steps.length ? 'Next Step →' : 'Task Complete ✓'}

@@ -19,7 +19,7 @@ export default function ShoppingCard({ data }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' }}>
           <ShoppingBag size={15} color="var(--accent-primary)" />
-          <span>BEST PRICE COMPARISON</span>
+          <span>PRODUCT PRICE SEARCH</span>
         </div>
         {rating && (
           <span style={{
@@ -82,7 +82,7 @@ export default function ShoppingCard({ data }) {
       {platforms && platforms.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {platforms.map((p, idx) => {
-            const isLowest = p.badge?.toLowerCase().includes('lowest') || idx === 0;
+            const isLowest = Boolean(p.badge && p.badge.toLowerCase().includes('lowest'));
             return (
               <div
                 key={p.name || idx}
@@ -137,7 +137,7 @@ export default function ShoppingCard({ data }) {
                       textDecoration: 'none',
                     }}
                   >
-                    <span>Buy</span>
+                    <span>View</span>
                     <ExternalLink size={12} />
                   </a>
                 </div>
@@ -146,6 +146,18 @@ export default function ShoppingCard({ data }) {
           })}
         </div>
       )}
+
+      {/* Disclaimer note */}
+      <div style={{
+        marginTop: 12,
+        paddingTop: 10,
+        borderTop: '1px solid var(--border-subtle)',
+        fontSize: '0.74rem',
+        color: 'var(--text-muted)',
+        textAlign: 'center',
+      }}>
+        {data.note || 'Prices from search results, may differ on the site'}
+      </div>
     </div>
   );
 }

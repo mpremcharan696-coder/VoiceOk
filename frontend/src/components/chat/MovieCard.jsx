@@ -30,7 +30,7 @@ export default function MovieCard({ data }) {
           borderRadius: 'var(--radius-full)',
           border: '1px solid var(--accent-border)',
         }}>
-          BookMyShow Verified
+          BookMyShow
         </span>
       </div>
 
@@ -80,14 +80,14 @@ export default function MovieCard({ data }) {
               width: 'fit-content',
             }}
           >
-            <span>Book Seats</span>
+            <span>View Showtimes</span>
             <ExternalLink size={12} />
           </a>
         </div>
       </div>
 
       {/* Theaters & Showtimes */}
-      {theaters && theaters.length > 0 && (
+      {theaters && theaters.length > 0 ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {theaters.map((t, idx) => (
             <div
@@ -140,6 +140,21 @@ export default function MovieCard({ data }) {
               )}
             </div>
           ))}
+        </div>
+      ) : (
+        <div style={{
+          padding: '12px',
+          borderRadius: 'var(--radius-md)',
+          background: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          fontSize: '0.84rem',
+          color: 'var(--text-muted)',
+          textAlign: 'center',
+        }}>
+          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+            {data.showtimes_note || 'Showtimes: open BookMyShow'}
+          </div>
+          <div>Tap the link above to view verified schedules on BookMyShow.</div>
         </div>
       )}
     </div>

@@ -17,56 +17,56 @@ import {
 import LanguageSelector from './LanguageSelector';
 import { getUiStrings } from '../lib/uiTranslations';
 
-export const TASK_DEFINITIONS = [
+export const ALL_TASK_DEFINITIONS = [
   {
     id: 'shopping',
     name: 'Shopping',
-    title: 'Shopping & Price Comparison',
-    badge: 'Best Deals',
+    title: 'Shopping & Price Search',
+    badge: 'Price Search',
     badgeColor: '#2563eb',
     badgeBg: '#eff6ff',
     icon: ShoppingBag,
     iconColor: '#2563eb',
     iconBg: '#dbeafe',
-    description: 'Compare live prices across Amazon, Flipkart, Croma, with product photos & lowest-deal badges.',
+    description: 'Find product search links across Amazon, Flipkart, and Croma to check official prices.',
     prompts: [
-      'iPhone 15 best price compare karo',
-      'Buy running shoes under ₹2000',
-      'Compare wireless earbuds price',
+      'iPhone 15 search karo',
+      'Running shoes under ₹2000 search karo',
+      'Wireless earbuds search karo',
     ],
   },
   {
     id: 'grocery',
     name: 'Grocery (Swiggy)',
     title: 'Grocery & Food (Swiggy)',
-    badge: '10-15 Min Delivery (MCP)',
+    badge: 'Swiggy Search',
     badgeColor: '#ea580c',
     badgeBg: '#fff7ed',
     icon: ShoppingCart,
     iconColor: '#fc8019',
     iconBg: '#ffedd5',
-    description: 'Order fresh milk, bread, eggs, groceries & restaurant food via Swiggy Instamart quick commerce.',
+    description: 'Find groceries on Swiggy Instamart and open official search links.',
     prompts: [
-      'Order milk, bread and eggs on Swiggy',
-      '1 litre milk aur brown bread mangwa do',
-      'Swiggy se sabzi order cheyyi',
+      'Swiggy se doodh aur bread search karo',
+      'Swiggy se sabzi search cheyyi',
+      'Groceries on Swiggy Instamart',
     ],
   },
   {
     id: 'movie',
     name: 'Movie Tickets',
     title: 'Movie Tickets & Showtimes',
-    badge: 'BookMyShow & Scenes',
+    badge: 'BookMyShow',
     badgeColor: '#dc2626',
     badgeBg: '#fef2f2',
     icon: Film,
     iconColor: '#e50914',
     iconBg: '#fee2e2',
-    description: 'Check movie showtimes, PVR & INOX multiplex schedules, seat availability, and book tickets.',
+    description: 'Find movies on BookMyShow and open theatre listings.',
     prompts: [
-      'Pushpa 2 movie tickets book karna hai',
-      'Check today cinema showtimes',
-      'Book IMAX movie tickets',
+      'Pushpa 2 movie showtimes',
+      'Check today cinema listings',
+      'BookMyShow movie search',
     ],
   },
   {
@@ -83,7 +83,7 @@ export const TASK_DEFINITIONS = [
     prompts: [
       'Ramesh ko 500 bhejo',
       'Pooja ko 200 transfer karo',
-      'Pay 1000 to electricity bill',
+      'Mom ko 100 transfer karo',
     ],
   },
   {
@@ -137,6 +137,13 @@ export const TASK_DEFINITIONS = [
     ],
   },
 ];
+
+export const ENABLE_EXTRA_TASKS = import.meta.env?.VITE_ENABLE_EXTRA_TASKS !== 'false';
+export const EXTRA_TASK_IDS = new Set(['shopping', 'grocery', 'movie']);
+export function filterTasks(tasks = ALL_TASK_DEFINITIONS, enable = true) {
+  return enable ? tasks : tasks.filter((t) => !EXTRA_TASK_IDS.has(t.id));
+}
+export const TASK_DEFINITIONS = filterTasks(ALL_TASK_DEFINITIONS, ENABLE_EXTRA_TASKS);
 
 export default function TasksHub({
   userName = 'User',

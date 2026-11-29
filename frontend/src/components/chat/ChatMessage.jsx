@@ -55,7 +55,7 @@ export default function ChatMessage({ message, wakeWord = 'voiceOK' }) {
     setSharingDirect(false);
   };
 
-  // 1-Click Copy Photo to Clipboard (user pastes raw photo into WhatsApp with Ctrl+V)
+  // 1-Click Copy Photo to Clipboard
   const handleCopyPhotoToClipboard = async () => {
     try {
       const blob = await getPhotoBlob();
@@ -214,7 +214,7 @@ export default function ChatMessage({ message, wakeWord = 'voiceOK' }) {
               gap: 8,
             }}>
               <Check size={16} />
-              <span>Photo copied to clipboard! Just press <strong>Ctrl+V</strong> in WhatsApp to send the image directly.</span>
+              <span>Photo copied to clipboard! Tap the link, then finish in the official app.</span>
             </div>
           )}
 
@@ -244,7 +244,7 @@ export default function ChatMessage({ message, wakeWord = 'voiceOK' }) {
               <span>Send Photo Directly (WhatsApp / Device)</span>
             </button>
 
-            {/* Secondary Option: Copy Photo for Ctrl+V */}
+            {/* Secondary Option: Copy Photo */}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
@@ -264,10 +264,10 @@ export default function ChatMessage({ message, wakeWord = 'voiceOK' }) {
                   color: 'var(--text-primary, #1b1914)',
                   cursor: 'pointer',
                 }}
-                title="Copies actual photo image to clipboard so you can paste directly into WhatsApp"
+                title="Copies photo to clipboard to attach in WhatsApp"
               >
                 <ImageIcon size={14} />
-                <span>Copy Photo (Ctrl+V)</span>
+                <span>Copy Photo</span>
               </button>
 
               {message.whatsappMediaUrl && (

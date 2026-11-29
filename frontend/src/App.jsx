@@ -725,27 +725,29 @@ export default function App() {
       reply(`${voiceSpeech} ${guidance}`, {
         grocery: res.grocery_data || {
           provider: 'Swiggy Instamart',
-          eta: '10-15 mins',
-          delivery_fee: 'FREE',
           items: [
-            { name: 'Fresh Cow Milk (500 ml)', qty: '1 pack', price: '₹32', url: 'https://www.swiggy.com/instamart/search?custom_back=true&query=milk' },
-            { name: 'Brown Whole Wheat Bread (400 g)', qty: '1 pack', price: '₹45', url: 'https://www.swiggy.com/instamart/search?custom_back=true&query=brown+bread' },
-            { name: 'Farm Eggs (Tray)', qty: '6 pcs', price: '₹55', url: 'https://www.swiggy.com/instamart/search?custom_back=true&query=eggs' },
+            {
+              name: text.trim() || 'Groceries',
+              price: 'Open Swiggy to see prices',
+              url: `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(text.trim() || 'groceries')}`,
+              source: 'Open Swiggy to see prices',
+            },
           ],
-          total: '₹132',
-          order_url: 'https://www.swiggy.com/instamart',
+          total: '',
+          order_url: `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(text.trim() || 'groceries')}`,
+          is_demo: true,
         },
         intent: 'grocery',
-        copilot: { taskType: 'grocery', targetUrl, targetLabel: 'Open Swiggy Instamart & Follow Steps →' },
+        copilot: { taskType: 'grocery', targetUrl, targetLabel: 'Open Swiggy Instamart →' },
         taskId: targetTaskId,
       });
     } else if (res.intent === 'movie') {
       const targetUrl = res.movie_data?.booking_url || 'https://in.bookmyshow.com';
       const guidance = getGuidanceRedirectText('BookMyShow', settings.uiLang);
-      reply(res.reply ? `${res.reply} ${guidance}` : `Movie showtimes aur tickets taiyaar hain. ${guidance}`, {
+      reply(res.reply ? `${res.reply} ${guidance}` : `Movie showtimes search link taiyaar hai. ${guidance}`, {
         movie: res.movie_data,
         intent: 'movie',
-        copilot: { taskType: 'movie', targetUrl, targetLabel: 'Open BookMyShow & Follow Steps →' },
+        copilot: { taskType: 'movie', targetUrl, targetLabel: 'Open BookMyShow →' },
         taskId: targetTaskId,
       });
     } else if (res.intent === 'reminder') {
