@@ -1,0 +1,195 @@
+/* Higo Privacy Policy and Terms of Service: a quiet reading page in the
+   landing palette, with system fonts so no third party is contacted. */
+:root {
+  color-scheme: light;
+  --sky: #d6e3e6;
+  --stone: #fbf9f4;
+  --stone-edge: #dcd3c1;
+  --asphalt: #2b2a26;
+  --paint: #f4f1e8;
+  --sign: #12643f;
+  --ink: #1b1914;
+  --body-ink: #3d392f;
+  --muted: #5e5748;
+  --rule: #e6dece;
+  --link: #12643f;
+  --summary: #edf1ee;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --stone: #1b1a17;
+    --stone-edge: #3a372f;
+    --ink: #f4f1e8;
+    --body-ink: #d9d3c4;
+    --muted: #a8a08e;
+    --rule: #34312a;
+    --link: #7fd1a4;
+    --summary: #1f2a24;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--stone);
+  color: var(--body-ink);
+  font:
+    17px/1.65 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+.legal-nav,
+.legal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+.legal-nav nav {
+  display: flex;
+  gap: 18px;
+}
+
+.legal-nav nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 19px;
+  text-decoration: none;
+}
+
+.legal {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 16px 56px;
+  overflow-wrap: anywhere;
+}
+
+.legal h1 {
+  margin: 24px 0 6px;
+  color: var(--ink);
+  font-size: clamp(32px, 6vw, 44px);
+  line-height: 1.1;
+}
+
+.legal-meta {
+  margin: 0 0 32px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.legal h2 {
+  margin: 44px 0 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: 23px;
+  line-height: 1.25;
+  scroll-margin-top: 16px;
+}
+
+.legal h3 {
+  margin: 26px 0 6px;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.legal p,
+.legal li {
+  max-width: 68ch;
+}
+
+.legal li + li {
+  margin-top: 6px;
+}
+
+.legal strong {
+  color: var(--ink);
+}
+
+.legal-lead {
+  font-size: 18px;
+}
+
+.legal-summary {
+  padding: 4px 22px 8px;
+  border: 1px solid var(--stone-edge);
+  border-left: 5px solid var(--sign);
+  border-radius: 12px;
+  background: var(--summary);
+}
+
+.legal-summary h2 {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.legal-table {
+  margin: 16px 0;
+  overflow-x: auto;
+  border: 1px solid var(--stone-edge);
+  border-radius: 10px;
+}
+
+.legal table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.legal th,
+.legal td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal tr:last-child td {
+  border-bottom: 0;
+}
+
+.legal th {
+  color: var(--ink);
+}
+
+.legal code {
+  font-size: 14px;
+}
+
+.legal-footer {
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 15px;
+}
