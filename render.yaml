@@ -35,7 +35,6 @@ services:
   - type: web
     name: voiceok-frontend
     env: static
-    region: oregon
     plan: free
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
