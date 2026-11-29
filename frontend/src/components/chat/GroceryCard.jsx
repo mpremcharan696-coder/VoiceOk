@@ -54,34 +54,72 @@ export default function GroceryCard({ data }) {
         </div>
       </div>
 
-      {/* Itemized List */}
+      {/* Itemized List with Separate Direct Link for Each Product */}
       {items && items.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
-          {items.map((item, idx) => (
-            <div
-              key={idx}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '6px 10px',
-                borderRadius: 'var(--radius-sm)',
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                fontSize: '0.85rem',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{item.name}</span>
-                {item.qty && (
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', background: 'var(--border-subtle)', padding: '1px 6px', borderRadius: 4 }}>
-                    {item.qty}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginBottom: 14 }}>
+          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ea580c', display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span>🔗 Separate Direct Order Links for Each Item:</span>
+          </div>
+          {items.map((item, idx) => {
+            const cleanQuery = (item.name || '').replace(/\(.*\)/g, '').trim() || item.name;
+            const itemUrl = item.url || `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(cleanQuery)}`;
+            return (
+              <div
+                key={idx}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-surface)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '0.85rem',
+                  gap: 8,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
+                  <span style={{ fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {item.name}
                   </span>
-                )}
+                  {item.qty && (
+                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', background: 'var(--border-subtle)', padding: '1px 6px', borderRadius: 4, whiteSpace: 'nowrap' }}>
+                      {item.qty}
+                    </span>
+                  )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                  <span style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: '0.88rem' }}>
+                    {item.price}
+                  </span>
+                  <a
+                    href={itemUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '4px 9px',
+                      borderRadius: 6,
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      background: '#fff7ed',
+                      color: '#ea580c',
+                      border: '1px solid #fed7aa',
+                      textDecoration: 'none',
+                      transition: 'all 0.15s ease',
+                      boxShadow: '0 1px 2px rgba(234, 88, 12, 0.1)',
+                    }}
+                    title={`Order ${item.name} separately on Swiggy Instamart`}
+                  >
+                    <span>Order</span>
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
               </div>
-              <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{item.price}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

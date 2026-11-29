@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Settings, X, Users, Trash2, Save, FileText, Compass } from 'lucide-react';
 import { parseContactsText } from '../lib/memoryStore';
+import { getUiStrings } from '../lib/uiTranslations';
 
 export default function PersonalizationModal({
   settings,
@@ -22,6 +23,7 @@ export default function PersonalizationModal({
     () => localStorage.getItem('voiceok_backend_url') || import.meta.env.VITE_BACKEND_URL || ''
   );
   const fileRef = useRef(null);
+  const ui = getUiStrings(uiLang).modal;
 
   const handleImportClick = async () => {
     if ('contacts' in navigator && 'select' in navigator.contacts) {
@@ -61,13 +63,13 @@ export default function PersonalizationModal({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
           <h2 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
             <Settings size={20} color="var(--accent-primary)" />
-            Personalization & Memory
+            {ui.title}
           </h2>
           <button
             type="button"
             className="toolbar-icon-btn"
             onClick={onClose}
-            title="Close modal"
+            title={ui.cancelBtn}
           >
             <X size={18} />
           </button>
@@ -75,7 +77,7 @@ export default function PersonalizationModal({
 
         <form onSubmit={handleSave} className="settings-form">
           <label>
-            <span>Assistant Wake Word (Voice Trigger)</span>
+            <span>{ui.wakeWordLabel}</span>
             <input
               type="text"
               value={wakeWord}
@@ -84,7 +86,7 @@ export default function PersonalizationModal({
             />
           </label>
           <label>
-            <span>Website & Reply Text Language</span>
+            <span>{ui.uiLangLabel}</span>
             <select value={uiLang} onChange={(e) => setUiLang(e.target.value)}>
               <option value="hinglish">Hinglish (Hindi-English)</option>
               <option value="hi">Hindi (हिन्दी)</option>
@@ -99,7 +101,7 @@ export default function PersonalizationModal({
             </select>
           </label>
           <label>
-            <span>Voice Language (Mic & Speech)</span>
+            <span>{ui.voiceLangLabel}</span>
             <select value={lang} onChange={(e) => setLang(e.target.value)}>
               <option value="hi-IN">Hindi / Hinglish (hi-IN)</option>
               <option value="en-IN">English India (en-IN)</option>
@@ -110,7 +112,7 @@ export default function PersonalizationModal({
             </select>
           </label>
           <label>
-            <span>Cloud Backend Server URL (Render / Local)</span>
+            <span>{ui.backendUrlLabel}</span>
             <input
               type="text"
               value={backendUrl}
@@ -120,29 +122,29 @@ export default function PersonalizationModal({
           </label>
           <div className="modal-actions-row">
             <button type="submit" className="btn-primary">
-              <Save size={16} /> Save Settings
+              <Save size={16} /> {ui.saveBtn}
             </button>
             <button type="button" className="btn-secondary" onClick={onClose}>
-              Cancel
+              {ui.cancelBtn}
             </button>
           </div>
         </form>
 
         <hr className="divider" />
         <h3 style={{ margin: '0 0 6px', fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <FileText size={16} color="var(--accent-primary)" /> Chat Memory Summary
+          <FileText size={16} color="var(--accent-primary)" /> {ui.memorySummaryTitle}
         </h3>
         <p className="muted" style={{ fontSize: '0.88rem', margin: 0 }}>
-          {memorySummary || 'No conversation summary recorded yet.'}
+          {memorySummary || ui.noSummary}
         </p>
 
         <hr className="divider" />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Users size={16} color="var(--accent-primary)" /> Saved Contacts ({memories.length})
+            <Users size={16} color="var(--accent-primary)" /> {ui.savedContactsTitle} ({memories.length})
           </h3>
           <button type="button" className="btn-secondary" style={{ padding: '6px 12px', fontSize: '0.85rem' }} onClick={handleImportClick}>
-            Import Contacts
+            {ui.importBtn}
           </button>
           <input
             ref={fileRef}
@@ -163,7 +165,7 @@ export default function PersonalizationModal({
           />
         </div>
         {memories.length === 0 ? (
-          <p className="muted" style={{ fontSize: '0.88rem' }}>No saved contacts yet. Say e.g. "812239546 this is my son ph no".</p>
+          <p className="muted" style={{ fontSize: '0.88rem' }}>{ui.noContacts}</p>
         ) : (
           <ul className="memory-list">
             {memories.map((m) => (
@@ -194,10 +196,10 @@ export default function PersonalizationModal({
             if (onStartTour) onStartTour();
           }}
         >
-          <Compass size={15} /> Take Guided Tour
+          <Compass size={15} /> {ui.takeTourBtn}
         </button>
         <button type="button" className="btn-cancel" style={{ width: '100%', fontSize: '0.9rem' }} onClick={onClearHistory}>
-          <Trash2 size={15} /> Clear Chat History
+          <Trash2 size={15} /> {ui.clearChatBtn}
         </button>
       </div>
     </div>

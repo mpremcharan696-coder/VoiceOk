@@ -385,6 +385,19 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
     }
   }, [voiceCommand, voiceLoginActive, showLoginModal, currentLang, onLogin, onRegister, speak]);
 
+  const handleDemoLogin = () => {
+    const demoUser = {
+      id: 'user_demo',
+      name: 'Bharat User',
+      phone: '9876543210',
+      email: 'demo@voiceok.in',
+      authMethod: 'guest',
+    };
+    upsertUser(demoUser);
+    setActiveUserId(demoUser.id);
+    onLogin(demoUser);
+  };
+
   // Passkey Login Handler
   const handlePasskeyLogin = async () => {
     setStatusMsg('');
@@ -795,6 +808,35 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
                   {voiceLoginStatus || 'Apna 10-digit mobile number ya naam boliye to log in hands-free.'}
                 </div>
               </div>
+            </div>
+
+            {/* TOP SECTION 0.5: One-Tap Guest Demo Access */}
+            <div style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                id="btn-guest-demo"
+                onClick={handleDemoLogin}
+                style={{
+                  width: '100%',
+                  padding: '13px 16px',
+                  backgroundColor: '#f5b800',
+                  color: '#1b1914',
+                  border: '2px solid #d99b00',
+                  borderRadius: 12,
+                  fontWeight: 800,
+                  fontSize: '15px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 10,
+                  boxShadow: '0 4px 14px rgba(245, 184, 0, 0.35)',
+                  transition: 'transform 0.15s ease',
+                }}
+              >
+                <Sparkles size={18} color="#1b1914" />
+                <span>🚀 1-Tap Guest Access (No Password Needed)</span>
+              </button>
             </div>
 
             {/* TOP SECTION 1: One-Tap Passkey Login */}

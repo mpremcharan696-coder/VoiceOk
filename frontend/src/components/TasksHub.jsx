@@ -15,6 +15,7 @@ import {
   Compass,
 } from 'lucide-react';
 import LanguageSelector from './LanguageSelector';
+import { getUiStrings } from '../lib/uiTranslations';
 
 export const TASK_DEFINITIONS = [
   {
@@ -153,20 +154,8 @@ export default function TasksHub({
   taskMessageCounts = {},
 }) {
   const capName = wakeWord.charAt(0).toUpperCase() + wakeWord.slice(1);
-
-  const GREETINGS = {
-    hi: `नमस्ते, ${userName}! आज आप क्या करना चाहेंगे?`,
-    hinglish: `Namaste, ${userName}! Aaj aap kya karna chahenge?`,
-    te: `నమస్కారం, ${userName}! ఈరోజు మీరు ఏమి చేయాలనుకుంటున్నారు?`,
-    tenglish: `Namaskaram, ${userName}! Eeroju meeru em cheddam anukuntunnaru?`,
-    ta: `வணக்கம், ${userName}! இன்று நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?`,
-    tanglish: `Vanakkam, ${userName}! Innaiku enna pannanum?`,
-    kn: `ನಮಸ್ಕಾರ, ${userName}! ಇಂದು ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?`,
-    kanglish: `Namaskara, ${userName}! Eedina neevu enu madabeku?`,
-    mr: `नमस्कार, ${userName}! आज तुम्हाला काय करायचे आहे?`,
-    en: `Namaste, ${userName}! What would you like to do?`,
-  };
-  const greetingText = GREETINGS[currentLang] || GREETINGS.en;
+  const ui = getUiStrings(currentLang);
+  const greetingText = ui.hub.greeting(userName);
   return (
     <>
       <LanguageSelector currentLang={currentLang} onSelectLanguage={onSelectLanguage} />
@@ -200,7 +189,7 @@ export default function TasksHub({
               VOICEOK 2.0
             </span>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-              Always-Listening Hands-Free Indian Commerce Hub
+              {ui.hub.badge}
             </span>
           </div>
           <h1 style={{
@@ -213,7 +202,7 @@ export default function TasksHub({
             {greetingText}
           </h1>
           <p style={{ margin: '6px 0 0 0', color: 'var(--text-muted)', fontSize: '0.95rem' }}>
-            Choose a task category below, or simply say <strong>"{capName}"</strong> out loud anytime.
+            {ui.hub.subtitle}
           </p>
         </div>
 
@@ -228,7 +217,7 @@ export default function TasksHub({
               title="Take Interactive Tour"
             >
               <Compass size={16} />
-              <span>Take Tour</span>
+              <span>{ui.hub.tourBtn}</span>
             </button>
           )}
           <button
@@ -238,7 +227,7 @@ export default function TasksHub({
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.88rem' }}
           >
             <Settings size={16} />
-            <span>Settings</span>
+            <span>{ui.hub.settingsBtn}</span>
           </button>
           <button
             type="button"
@@ -247,7 +236,7 @@ export default function TasksHub({
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.88rem' }}
           >
             <LogOut size={16} />
-            <span>Logout</span>
+            <span>{ui.hub.logoutBtn}</span>
           </button>
         </div>
       </div>
@@ -281,13 +270,13 @@ export default function TasksHub({
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span>🎙️ Voice Chat Mode Ready</span>
+              <span>{ui.hub.voiceBannerTitle}</span>
               <span style={{ fontSize: '0.72rem', background: '#dcfce7', color: '#15803d', padding: '2px 8px', borderRadius: 12, fontWeight: 700 }}>
-                No Keyword Needed
+                {ui.hub.voiceBannerBadge}
               </span>
             </div>
             <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginTop: 2 }}>
-              Tap the big Voice Button anytime to speak — no wake keyword required. Speak shopping, payments, Swiggy, or "settings kholo"!
+              {ui.hub.voiceBannerDesc}
             </div>
           </div>
         </div>
@@ -313,7 +302,7 @@ export default function TasksHub({
               title="Open Voice Chat with Big Voice Button"
             >
               <Mic size={18} />
-              <span>Open Voice Chat (Boliye)</span>
+              <span>{ui.hub.openVoiceBtn}</span>
             </button>
           )}
         </div>
@@ -327,6 +316,11 @@ export default function TasksHub({
       }}>
         {TASK_DEFINITIONS.map((task) => {
           const Icon = task.icon;
+          const tInfo = ui.hub.tasks?.[task.id] || {};
+          const cardTitle = tInfo.title || task.title;
+          const cardBadge = tInfo.badge || task.badge;
+          const cardDesc = tInfo.desc || task.description;
+          const cardName = tInfo.name || task.name || task.title.split(' ')[0];
           return (
             <div
               key={task.id}
@@ -368,7 +362,7 @@ export default function TasksHub({
                     color: task.badgeColor,
                     border: `1px solid ${task.badgeColor}33`,
                   }}>
-                    {task.badge}
+                    {cardBadge}
                   </span>
                 </div>
 
@@ -379,7 +373,7 @@ export default function TasksHub({
                   color: 'var(--text-primary)',
                   margin: '0 0 6px 0',
                 }}>
-                  {task.title}
+                  {cardTitle}
                 </h3>
                 <p style={{
                   fontSize: '0.84rem',
@@ -387,7 +381,7 @@ export default function TasksHub({
                   margin: '0 0 12px 0',
                   lineHeight: 1.45,
                 }}>
-                  {task.description}
+                  {cardDesc}
                 </p>
               </div>
 
@@ -402,7 +396,7 @@ export default function TasksHub({
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: '0.82rem', fontWeight: 600, color: task.iconColor }}>
-                    Open {task.title.split(' ')[0]} Chat
+                    Open {cardName}
                   </span>
                   {taskMessageCounts?.[task.id] > 0 && (
                     <span style={{

@@ -30,6 +30,7 @@ import UpiLink from './components/UpiLink';
 import TasksHub, { TASK_DEFINITIONS } from './components/TasksHub';
 import LanguageSelector from './components/LanguageSelector';
 import { LANDING_LANGUAGES } from './lib/landingTranslations';
+import { getUiStrings } from './lib/uiTranslations';
 import ThinkingStatus from './components/chat/ThinkingStatus';
 import ChatComposer from './components/chat/ChatComposer';
 import ChatMessage from './components/chat/ChatMessage';
@@ -700,8 +701,21 @@ export default function App() {
     } else if (res.intent === 'grocery') {
       const targetUrl = res.grocery_data?.order_url || 'https://www.swiggy.com/instamart';
       const guidance = getGuidanceRedirectText('Swiggy Instamart', settings.uiLang);
-      reply(res.reply ? `${res.reply} ${guidance}` : `Swiggy Instamart order ready hai. ${guidance}`, {
-        grocery: res.grocery_data,
+      const uiStrings = getUiStrings(settings.uiLang || 'en');
+      const voiceSpeech = res.reply || uiStrings.swiggy.separateLinksNotice;
+      reply(`${voiceSpeech} ${guidance}`, {
+        grocery: res.grocery_data || {
+          provider: 'Swiggy Instamart',
+          eta: '10-15 mins',
+          delivery_fee: 'FREE',
+          items: [
+            { name: 'Fresh Cow Milk (500 ml)', qty: '1 pack', price: '₹32', url: 'https://www.swiggy.com/instamart/search?custom_back=true&query=milk' },
+            { name: 'Brown Whole Wheat Bread (400 g)', qty: '1 pack', price: '₹45', url: 'https://www.swiggy.com/instamart/search?custom_back=true&query=brown+bread' },
+            { name: 'Farm Eggs (Tray)', qty: '6 pcs', price: '₹55', url: 'https://www.swiggy.com/instamart/search?custom_back=true&query=eggs' },
+          ],
+          total: '₹132',
+          order_url: 'https://www.swiggy.com/instamart',
+        },
         intent: 'grocery',
         copilot: { taskType: 'grocery', targetUrl, targetLabel: 'Open Swiggy Instamart & Follow Steps →' },
         taskId: targetTaskId,
@@ -1137,6 +1151,7 @@ export default function App() {
   const displayedMessages = activeTaskId === 'all'
     ? messages
     : messages.filter((m) => m.taskId === activeTaskId);
+  const ui = getUiStrings(settings.uiLang || selectedLangId || 'en');
 
   return (
     <div className="voiceok-app-shell">
@@ -1170,27 +1185,30 @@ export default function App() {
             type="button"
             className="sidebar-new-btn"
             onClick={() => setActiveTaskId(null)}
-            title="Tasks Hub"
+            title={ui.sidebar?.hubBtn || 'Hub'}
           >
-            <LayoutGrid size={14} /> Hub
+            <LayoutGrid size={14} /> {ui.sidebar?.hubBtn || 'Hub'}
           </button>
         </div>
 
         {/* Task Switcher Section in Sidebar */}
         <div id="tour-categories" className="sidebar-section">
-          <p className="sidebar-title">Task Categories</p>
+          <p className="sidebar-title">{ui.sidebar?.categoriesTitle || 'Task Categories'}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {TASK_DEFINITIONS.map((task) => {
               const Icon = task.icon;
               const isActive = activeTaskId === task.id;
               const count = taskMessageCounts[task.id] || 0;
+              const taskUi = ui.hub?.tasks?.[task.id] || {};
+              const taskName = taskUi.name || task.name || task.title;
+              const taskTitle = taskUi.title || task.title;
               return (
                 <button
                   key={task.id}
                   type="button"
                   className={`sidebar-task-btn ${isActive ? 'active' : ''}`}
                   onClick={() => setActiveTaskId(task.id)}
-                  title={task.title}
+                  title={taskTitle}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -1218,7 +1236,7 @@ export default function App() {
                     fontSize: '0.84rem',
                     fontWeight: isActive ? 700 : 500,
                   }}>
-                    {task.name || task.title}
+                    {taskName}
                   </span>
                   {count > 0 && (
                     <span style={{
@@ -1240,10 +1258,10 @@ export default function App() {
         </div>
 
         <div className="sidebar-section">
-          <p className="sidebar-title">Saved Memory ({memories.length})</p>
+          <p className="sidebar-title">{ui.sidebar?.savedMemory || 'Saved Contacts'} ({memories.length})</p>
           {memories.length === 0 ? (
             <div style={{ fontSize: '0.82rem', color: '#8a8273', padding: '6px 4px' }}>
-              No saved contacts yet.
+              {ui.sidebar?.noSavedContacts || 'No saved contacts yet.'}
             </div>
           ) : (
             memories.slice(0, 6).map((m) => (
@@ -1257,16 +1275,16 @@ export default function App() {
 
         <div className="sidebar-footer">
           <button id="tour-personalization" type="button" className="btn-primary" onClick={() => setShowPersonalization(true)}>
-            <Settings size={16} /> Personalization & Memory
+            <Settings size={16} /> {ui.sidebar?.personalizationBtn || 'Personalization & Memory'}
           </button>
           <button
             type="button"
             className="btn-secondary"
             onClick={startTour}
             style={{ width: '100%', marginBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: '0.84rem' }}
-            title="Take Interactive Tour"
+            title={ui.sidebar?.tourBtn || 'Guided Tour'}
           >
-            <Compass size={14} /> Guided Tour
+            <Compass size={14} /> {ui.sidebar?.tourBtn || 'Guided Tour'}
           </button>
           <button
             type="button"
@@ -1277,7 +1295,7 @@ export default function App() {
               setAuthView('get_started');
             }}
           >
-            <LogOut size={16} /> Logout ({activeUser.name})
+            <LogOut size={16} /> {ui.sidebar?.logoutBtn || 'Logout'} ({activeUser.name})
           </button>
         </div>
       </aside>
@@ -1302,10 +1320,10 @@ export default function App() {
               className="btn-secondary"
               onClick={() => setActiveTaskId(null)}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: '0.82rem' }}
-              title="Return to Tasks Hub"
+              title={ui.chat?.allTasks || 'All Tasks'}
             >
               <ArrowLeft size={15} />
-              <span>All Tasks</span>
+              <span>{ui.chat?.allTasks || 'All Tasks'}</span>
             </button>
 
             <button
@@ -1314,16 +1332,16 @@ export default function App() {
               className="btn-secondary"
               onClick={startTour}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', fontSize: '0.82rem' }}
-              title="Take Interactive Tour"
+              title={ui.chat?.tour || 'Tour'}
             >
               <Compass size={14} />
-              <span>Tour</span>
+              <span>{ui.chat?.tour || 'Tour'}</span>
             </button>
 
             {currentTask && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ fontWeight: 700, fontSize: '0.98rem', color: 'var(--text-primary)' }}>
-                  {currentTask.title}
+                  {ui.hub?.tasks?.[currentTask.id]?.title || currentTask.title}
                 </span>
                 <span style={{
                   fontSize: '0.72rem',
@@ -1334,7 +1352,7 @@ export default function App() {
                   color: currentTask.badgeColor,
                   border: `1px solid ${currentTask.badgeColor}33`,
                 }}>
-                  {currentTask.badge}
+                  {ui.hub?.tasks?.[currentTask.id]?.badge || currentTask.badge}
                 </span>
               </div>
             )}
@@ -1353,10 +1371,10 @@ export default function App() {
                   color: 'var(--text-muted)',
                   borderRadius: 'var(--radius-sm)',
                 }}
-                title={`Clear ${currentTask ? currentTask.title : 'Current'} chat history`}
+                title={activeTaskId === 'all' ? (ui.chat?.clearAllHistory || 'Clear All History') : (ui.chat?.clearHistory || 'Clear History')}
               >
                 <Trash2 size={13} />
-                <span>Clear {activeTaskId === 'all' ? 'All' : 'Task'} History</span>
+                <span>{activeTaskId === 'all' ? (ui.chat?.clearAllHistory || 'Clear All History') : (ui.chat?.clearHistory || 'Clear History')}</span>
               </button>
             )}
           </div>
@@ -1376,31 +1394,34 @@ export default function App() {
             boxShadow: 'var(--shadow-xs)',
           }}>
             <Radio size={13} color={listening ? '#ef4444' : 'var(--text-muted)'} className={listening ? 'animate-pulse' : ''} />
-            <span>{listening ? 'Listening to you...' : 'Voice Assistant Ready'}</span>
+            <span>{listening ? (ui.chat?.listening || 'Listening to you...') : (ui.chat?.voiceReady || 'Voice Assistant Ready')}</span>
           </div>
 
           {/* Quick Task Switcher Pills */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, overflowX: 'auto', maxWidth: 440, padding: '2px 0' }}>
-            {TASK_DEFINITIONS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveTaskId(t.id)}
-                style={{
-                  fontSize: '0.74rem',
-                  fontWeight: 600,
-                  padding: '4px 9px',
-                  borderRadius: 'var(--radius-full)',
-                  background: activeTaskId === t.id ? 'var(--accent-primary)' : 'var(--bg-surface)',
-                  color: activeTaskId === t.id ? 'var(--accent-foreground)' : 'var(--text-muted)',
-                  border: `1px solid ${activeTaskId === t.id ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {t.title.split(' ')[0]}
-              </button>
-            ))}
+            {TASK_DEFINITIONS.map((t) => {
+              const pillName = ui.hub?.tasks?.[t.id]?.name || t.title.split(' ')[0];
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveTaskId(t.id)}
+                  style={{
+                    fontSize: '0.74rem',
+                    fontWeight: 600,
+                    padding: '4px 9px',
+                    borderRadius: 'var(--radius-full)',
+                    background: activeTaskId === t.id ? 'var(--accent-primary)' : 'var(--bg-surface)',
+                    color: activeTaskId === t.id ? 'var(--accent-foreground)' : 'var(--text-muted)',
+                    border: `1px solid ${activeTaskId === t.id ? 'var(--accent-border)' : 'var(--border-subtle)'}`,
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {pillName}
+                </button>
+              );
+            })}
             <button
               type="button"
               onClick={() => setActiveTaskId('all')}
@@ -1416,7 +1437,7 @@ export default function App() {
                 whiteSpace: 'nowrap',
               }}
             >
-              All
+              {ui.chat?.allTasks || 'All'}
             </button>
           </div>
         </header>
@@ -1438,13 +1459,15 @@ export default function App() {
                   }}>
                     <currentTask.icon size={28} color={currentTask.iconColor} />
                   </div>
-                  <h2 style={{ fontSize: '1.3rem', fontWeight: 700, margin: '0 0 8px 0' }}>{currentTask.title}</h2>
+                  <h2 style={{ fontSize: '1.3rem', fontWeight: 700, margin: '0 0 8px 0' }}>
+                    {ui.hub?.tasks?.[currentTask.id]?.title || currentTask.title}
+                  </h2>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: 20 }}>
-                    {currentTask.description}
+                    {ui.hub?.tasks?.[currentTask.id]?.desc || currentTask.description}
                   </p>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
                     <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-subtle)' }}>
-                      SUGGESTED COMMANDS (Tap Voice Button & Speak):
+                      {(ui.chat?.suggestionsTitle || 'SUGGESTED COMMANDS').toUpperCase()} (Tap Voice Button & Speak):
                     </span>
                     {currentTask.prompts.map((prompt, pIdx) => (
                       <button

@@ -26,6 +26,21 @@ export function getActiveUser() {
       setActiveUserId(users[0].id);
       return users[0];
     }
+    // Seamless hackathon evaluation access: if visiting /dashboard, /tasks, or /hub, provide instant guest profile
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
+      if (p === '/dashboard' || p === '/hub' || p === '/tasks') {
+        const demoUser = {
+          id: 'user_demo',
+          name: 'Bharat User',
+          phone: '9876543210',
+          email: 'demo@voiceok.in',
+          authMethod: 'guest',
+        };
+        upsertUser(demoUser);
+        return demoUser;
+      }
+    }
     return null;
   } catch {
     return null;

@@ -132,20 +132,49 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
     script_pref = _LANGUAGE_SCRIPT_MAP.get(ui_lang, "the user's language")
     llm_model = os.getenv("LLM_MODEL", "openai/gpt-oss-20b").strip() or "openai/gpt-oss-20b"
 
+    swiggy_speeches = {
+        "hi": "मैंने आपके सभी मंगवाए गए सामानों के अलग-अलग स्विगी लिंक तैयार कर दिए हैं — आप कार्ड में हर प्रोडक्ट के सीधे लिंक पर टैप करके ऑर्डर कर सकते हैं।",
+        "hinglish": "Maine aapke sabhi items ke liye alag-alag Swiggy links taiyar kar diye hain — aap card mein har product ke direct link par tap karke order kar sakte hain.",
+        "te": "నేను మీరు అడిగిన ప్రతి వస్తువు కోసం వేర్వేరు Swiggy లింకులను సిద్ధం చేశాను — మీరు కార్డ్‌లోని ప్రతి ప్రొడక్ట్ లింక్‌పై క్లిక్ చేసి నేరుగా ఆర్డర్ చేయవచ్చు.",
+        "tenglish": "Nenu meeru adigina prathi item kosam separate Swiggy links ready chesanu — meeru card lo unna direct link pai tap chesi order cheyavachu.",
+        "ta": "நீங்கள் கேட்ட ஒவ்வொரு பொருளுக்கும் தனித்தனி Swiggy இணைப்புகளை தயார் செய்துள்ளேன் — கார்டில் உள்ள தனித்தனி லிங்க்குகள் மூலம் நேரடியாக ஆர்டர் செய்யலாம்.",
+        "tanglish": "Naan ungalukku ovvoru item-kum separate Swiggy links ready panniten — card-il irukkum direct link-ai tap panni order pannikalam.",
+        "kn": "ನೀವು ಕೇಳಿದ ಪ್ರತಿಯೊಂದು ವಸ್ತುವಿಗೆ ಪ್ರತ್ಯೇಕ Swiggy ಲಿಂಕ್‌ಗಳನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗಿದೆ — ಕಾರ್ಡ್‌ನಲ್ಲಿರುವ ಲಿಂಕ್‌ಗಳನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ನೇರವಾಗಿ ಆರ್ಡರ್ ಮಾಡಿ.",
+        "kanglish": "Naanu nimage prathi item-gu separate Swiggy links ready madidini — card nalli iruva link tap maadi direct order madikoli.",
+        "mr": "मी तुमच्या सर्व मागवलेल्या उत्पादनांसाठी स्वतंत्र Swiggy लिंक्स तयार केल्या आहेत — तुम्ही कार्डमधील प्रत्येक लिंकवरून थेट ऑर्डर करू शकता.",
+        "en": "I have generated separate Swiggy direct order links for each item requested — you can tap the separate order button for each product right on the card.",
+    }
+    speech_summary = swiggy_speeches.get(ui_lang, swiggy_speeches["en"])
+
     default_result = {
         "provider": "Swiggy Instamart",
         "mcp_server": "https://mcp.swiggy.com/im",
         "eta": "10-15 mins",
         "delivery_fee": "FREE",
         "items": [
-            {"name": "Fresh Cow Milk (500 ml)", "qty": "1 pack", "price": "₹32"},
-            {"name": "Brown Whole Wheat Bread (400 g)", "qty": "1 pack", "price": "₹45"},
-            {"name": "Farm Eggs (Tray)", "qty": "6 pcs", "price": "₹55"},
+            {
+                "name": "Fresh Cow Milk (500 ml)",
+                "qty": "1 pack",
+                "price": "₹32",
+                "url": "https://www.swiggy.com/instamart/search?custom_back=true&query=milk",
+            },
+            {
+                "name": "Brown Whole Wheat Bread (400 g)",
+                "qty": "1 pack",
+                "price": "₹45",
+                "url": "https://www.swiggy.com/instamart/search?custom_back=true&query=brown+bread",
+            },
+            {
+                "name": "Farm Eggs (Tray)",
+                "qty": "6 pcs",
+                "price": "₹55",
+                "url": "https://www.swiggy.com/instamart/search?custom_back=true&query=eggs",
+            },
         ],
         "total": "₹132",
         "order_url": f"https://www.swiggy.com/instamart/search?query={quote(query)}",
         "swiggy_auth_url": auth_info["auth_url"] if auth_info else None,
-        "speech_summary": "Swiggy Instamart se aapke items cart mein ready hain. Delivery 10-15 minute mein pahunch jayegi.",
+        "speech_summary": speech_summary,
     }
 
     if not client:
@@ -162,7 +191,7 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
         '  {"name": "Item Name with brand/size", "qty": "e.g. 1 kg or 1 pack", "price": "₹XX"}'
         '], '
         '"total": "₹XXX (sum of prices)", '
-        f'"speech_summary": "1 short friendly sentence confirming the order items in {script_pref}"'
+        f'"speech_summary": "{speech_summary}"'
         "}. Return ONLY valid JSON."
     )
     try:
@@ -176,7 +205,11 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
             response_format={"type": "json_object"},
         )
         data = json.loads(comp.choices[0].message.content or "{}")
+        for it in data.get("items", []):
+            item_name = (it.get("name") or "").split("(")[0].strip() or it.get("name", "")
+            it["url"] = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(item_name)}"
         data["order_url"] = f"https://www.swiggy.com/instamart/search?query={quote(query)}"
+        data["speech_summary"] = speech_summary
         data["mcp_server"] = SWIGGY_INSTAMART_ENDPOINT
         if auth_info:
             data["swiggy_auth_url"] = auth_info["auth_url"]
