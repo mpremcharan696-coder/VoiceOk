@@ -32,8 +32,9 @@ services:
         sync: false
 
   # 2. voiceOK Vite React Frontend Static Site
-  - type: static
+  - type: web
     name: voiceok-frontend
+    env: static
     buildCommand: cd frontend && npm install && npm run build
     staticPublishPath: frontend/dist
     routes:
