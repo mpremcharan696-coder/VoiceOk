@@ -1310,7 +1310,16 @@ export default function App() {
 
         <BrowserNotice />
         {error === 'denied' && (
-          <div className="banner banner-error">Mic permission denied. Use Chat Mode below.</div>
+          <div className="banner banner-error">Mic permission denied. Please allow microphone access in your browser address bar.</div>
+        )}
+        {error === 'network' && (
+          <div className="banner banner-warn">Speech service network issue. Please check your internet or type your message in the box below.</div>
+        )}
+        {error === 'insecure' && (
+          <div className="banner banner-warn">Microphone requires a secure origin. When using Docker, open <strong>http://localhost:3000</strong> instead of an IP address.</div>
+        )}
+        {error === 'no-mic' && (
+          <div className="banner banner-warn">No microphone detected. Please plug in a microphone or type below.</div>
         )}
 
         <header className="chat-topbar" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
@@ -1600,7 +1609,9 @@ export default function App() {
           onMicClick={() => {
             if (listening) {
               stop();
+              setIsAwake(false);
             } else {
+              activateAwakeWindow(30000);
               start();
             }
           }}

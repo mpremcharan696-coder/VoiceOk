@@ -7,16 +7,17 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
 
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
-  const [error, setError] = useState(null); // 'unsupported' | 'denied' | 'error'
+  const [error, setError] = useState(null); // 'unsupported' | 'denied' | 'network' | 'no-mic' | 'insecure'
   const recognitionRef = useRef(null);
   const silenceTimerRef = useRef(null);
   const latestTranscriptRef = useRef('');
-  const hasDispatchedRef = useRef(false);
   const shouldListenRef = useRef(alwaysListen);
   const restartTimerRef = useRef(null);
   const onResultRef = useRef(onResult);
   const langRef = useRef(lang);
   const hasPermissionRef = useRef(false);
+  const isStartingRef = useRef(false);
+  const isRunningRef = useRef(false);
 
   onResultRef.current = onResult;
   langRef.current = lang;
@@ -40,6 +41,8 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
 
   const stop = useCallback(() => {
     shouldListenRef.current = false;
+    isStartingRef.current = false;
+    isRunningRef.current = false;
     clearSilenceTimer();
     clearRestartTimer();
     if (recognitionRef.current) {
@@ -51,15 +54,35 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
   }, []);
 
   const start = useCallback(async () => {
+    // Check if secure context for Web Speech API (localhost, 127.0.0.1, or HTTPS)
+    if (typeof window !== 'undefined') {
+      const isSecure = window.isSecureContext ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.protocol === 'https:';
+      if (!isSecure) {
+        setError('insecure');
+        setListening(false);
+        return;
+      }
+    }
+
     if (!SpeechRecognition) {
       setError('unsupported');
       return;
     }
 
+    // Guard against re-entrant calls when already active or starting
+    if (isRunningRef.current || isStartingRef.current) {
+      return;
+    }
+
     shouldListenRef.current = true;
+    isStartingRef.current = true;
 
     // Check if assistant is currently speaking to avoid self-listening loop
     if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) {
+      isStartingRef.current = false;
       clearRestartTimer();
       restartTimerRef.current = setTimeout(() => {
         if (shouldListenRef.current) start();
@@ -67,11 +90,28 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
       return;
     }
 
-    // Stop previous instance cleanly
-    if (recognitionRef.current) {
+    // Pre-flight mic permission prompt via getUserMedia if not yet verified
+    if (!hasPermissionRef.current && typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
       try {
-        recognitionRef.current.abort();
-      } catch {}
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        hasPermissionRef.current = true;
+        // Stop the temp test tracks immediately so SpeechRecognition has full exclusive mic access
+        stream.getTracks().forEach((t) => t.stop());
+      } catch (err) {
+        isStartingRef.current = false;
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          setError('denied');
+          shouldListenRef.current = false;
+          setListening(false);
+          return;
+        }
+        if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          setError('no-mic');
+          shouldListenRef.current = false;
+          setListening(false);
+          return;
+        }
+      }
     }
 
     setError(null);
@@ -82,6 +122,7 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
     try {
       rec = new SpeechRecognition();
     } catch {
+      isStartingRef.current = false;
       setError('unsupported');
       return;
     }
@@ -93,12 +134,13 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
     recognitionRef.current = rec;
 
     rec.onstart = () => {
+      isStartingRef.current = false;
+      isRunningRef.current = true;
       setListening(true);
       setError(null);
     };
 
     rec.onresult = (event) => {
-      // Ignore if speech synthesis is currently playing through speakers
       if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) {
         return;
       }
@@ -129,21 +171,33 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
 
     rec.onerror = (event) => {
       clearSilenceTimer();
+      console.warn('SpeechRecognition error:', event.error);
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         setError('denied');
         shouldListenRef.current = false;
+        isRunningRef.current = false;
+        isStartingRef.current = false;
+        setListening(false);
+      } else if (event.error === 'network') {
+        setError('network');
+        isRunningRef.current = false;
+        isStartingRef.current = false;
+        setListening(false);
+      } else if (event.error === 'audio-capture') {
+        setError('no-mic');
+        isRunningRef.current = false;
+        isStartingRef.current = false;
         setListening(false);
       } else if (event.error === 'no-speech' || event.error === 'aborted') {
-        // Benign silence or restart; do not toggle listening off to prevent UI flickering
-      } else {
-        console.warn('SpeechRecognition error:', event.error);
+        // Benign silence or restart
       }
     };
 
     rec.onend = () => {
+      isRunningRef.current = false;
+      isStartingRef.current = false;
       clearSilenceTimer();
 
-      // If user finished an utterance that wasn't dispatched yet, send it now
       const finalVal = latestTranscriptRef.current.trim();
       if (finalVal) {
         latestTranscriptRef.current = '';
@@ -151,15 +205,14 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
         onResultRef.current?.(finalVal);
       }
 
-      // Automatically restart ONLY if alwaysListen continuous mode is enabled
       if (shouldListenRef.current && alwaysListen) {
         clearRestartTimer();
         restartTimerRef.current = setTimeout(() => {
           if (shouldListenRef.current && alwaysListen) {
             try {
               rec.start();
+              isRunningRef.current = true;
             } catch {
-              // Instance already started or needs refresh
               try {
                 const nextRec = new SpeechRecognition();
                 nextRec.lang = langRef.current || 'hi-IN';
@@ -172,10 +225,11 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
                 nextRec.onend = rec.onend;
                 recognitionRef.current = nextRec;
                 nextRec.start();
+                isRunningRef.current = true;
               } catch {}
             }
           }
-        }, 200);
+        }, 300);
       } else {
         shouldListenRef.current = false;
         setListening(false);
@@ -184,39 +238,29 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
 
     try {
       rec.start();
-      setListening(true);
     } catch (err) {
-      if (shouldListenRef.current) {
+      isStartingRef.current = false;
+      isRunningRef.current = false;
+      if (shouldListenRef.current && alwaysListen) {
         clearRestartTimer();
         restartTimerRef.current = setTimeout(() => {
-          if (shouldListenRef.current) start();
+          if (shouldListenRef.current && alwaysListen) start();
         }, 500);
       }
     }
-  }, [SpeechRecognition]);
+  }, [SpeechRecognition, alwaysListen]);
 
-  // Auto-start on mount / first user interaction
+  // Handle alwaysListen lifecycle changes cleanly
   useEffect(() => {
     if (!supported) return;
 
-    if (alwaysListen) {
+    if (alwaysListen && !isRunningRef.current && !isStartingRef.current) {
       shouldListenRef.current = true;
       start();
-
-      const enableOnGesture = () => {
-        if (shouldListenRef.current) {
-          start();
-        }
-      };
-
-      window.addEventListener('click', enableOnGesture, { once: true });
-      window.addEventListener('keydown', enableOnGesture, { once: true });
-      return () => {
-        window.removeEventListener('click', enableOnGesture);
-        window.removeEventListener('keydown', enableOnGesture);
-      };
+    } else if (!alwaysListen && isRunningRef.current) {
+      stop();
     }
-  }, [alwaysListen, supported, start]);
+  }, [alwaysListen, supported, start, stop]);
 
   useEffect(() => {
     return () => {
