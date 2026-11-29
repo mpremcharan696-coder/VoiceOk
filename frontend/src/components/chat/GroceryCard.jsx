@@ -1,5 +1,35 @@
 import { ExternalLink, Zap, ShoppingCart } from 'lucide-react';
 
+const GROCERY_FALLBACK_MAP = {
+  doodh: 'milk',
+  dudh: 'milk',
+  anda: 'eggs',
+  ande: 'eggs',
+  roti: 'bread',
+  dahi: 'curd',
+  makkhan: 'butter',
+  pyaaz: 'onion',
+  tamatar: 'tomato',
+  aloo: 'potato',
+  chini: 'sugar',
+  namak: 'salt',
+  tel: 'cooking oil',
+  chai: 'tea',
+  paneer: 'paneer',
+  atta: 'atta',
+  chawal: 'rice',
+};
+
+function cleanSwiggyQuery(rawName) {
+  if (!rawName) return 'groceries';
+  let s = String(rawName).replace(/\(.*?\)/g, '').replace(/\b\d+\s*(?:litre|l|ml|kg|g|gm|pcs|pack|tray)?\b/gi, '');
+  s = s.replace(/\b(fresh|farm|pure|organic|best|packet|whole|natural|desi|cow)\b/gi, '').trim().toLowerCase();
+  const tokens = s.split(/\s+/).filter(Boolean);
+  const mapped = tokens.map((t) => GROCERY_FALLBACK_MAP[t] || t);
+  const result = mapped.join(' ').trim();
+  return result || 'groceries';
+}
+
 export default function GroceryCard({ data }) {
   if (!data) return null;
 
@@ -61,7 +91,7 @@ export default function GroceryCard({ data }) {
             <span>🔗 Separate Direct Order Links for Each Item:</span>
           </div>
           {items.map((item, idx) => {
-            const cleanQuery = (item.name || '').replace(/\(.*\)/g, '').trim() || item.name;
+            const cleanQuery = cleanSwiggyQuery(item.search_query || item.name);
             const itemUrl = item.url || `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(cleanQuery)}`;
             return (
               <div

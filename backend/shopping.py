@@ -122,6 +122,90 @@ def search_product_deals(query: str, lang: str = "hi-IN", ui_lang: str = "hingli
         "speech_summary": f"Maine {clean_q} ke liye Amazon aur Flipkart par best prices compare kar diye hain.",
     }
 
+GROCERY_TRANSLATION_MAP = {
+    "doodh": "milk",
+    "dudh": "milk",
+    "paal": "milk",
+    "haalu": "milk",
+    "palu": "milk",
+    "anda": "eggs",
+    "ande": "eggs",
+    "guddu": "eggs",
+    "muttai": "eggs",
+    "motte": "eggs",
+    "roti": "bread",
+    "pav": "bread",
+    "dahi": "curd",
+    "perugu": "curd",
+    "thayir": "curd",
+    "mosaru": "curd",
+    "makkhan": "butter",
+    "vennai": "butter",
+    "benne": "butter",
+    "makhan": "butter",
+    "pyaaz": "onion",
+    "kanda": "onion",
+    "ulli": "onion",
+    "vengayam": "onion",
+    "eerulli": "onion",
+    "tamatar": "tomato",
+    "thakkali": "tomato",
+    "tomato": "tomato",
+    "aloo": "potato",
+    "batata": "potato",
+    "urulaikizhangu": "potato",
+    "aalugadda": "potato",
+    "aloogadde": "potato",
+    "chini": "sugar",
+    "shakkar": "sugar",
+    "chakkara": "sugar",
+    "sakkarai": "sugar",
+    "sakkare": "sugar",
+    "namak": "salt",
+    "uppu": "salt",
+    "meeth": "salt",
+    "tel": "cooking oil",
+    "yennai": "cooking oil",
+    "enne": "cooking oil",
+    "nune": "cooking oil",
+    "chai": "tea",
+    "cha": "tea",
+    "tea": "tea",
+    "coffee": "coffee",
+    "maggi": "maggi",
+    "noodles": "maggi noodles",
+    "biscuit": "biscuits",
+    "biscuits": "biscuits",
+    "paneer": "paneer",
+    "cheese": "cheese",
+    "atta": "atta",
+    "aata": "atta",
+    "gehu": "wheat atta",
+    "rice": "rice",
+    "chawal": "rice",
+    "dal": "toor dal",
+    "daal": "dal",
+}
+
+def clean_swiggy_keyword(name: str) -> str:
+    """Cleans an item query into concise English grocery search keywords recognized by Swiggy Instamart."""
+    if not name:
+        return "groceries"
+    import re
+    s = re.sub(r"\b(swiggy|instamart|se|aur|and|mangwa|do|lao|chahiye|order|karo|bhej|please)\b", "", name, flags=re.I)
+    s = re.sub(r"\(.*?\)", "", s)
+    s = re.sub(r"\b\d+\s*(?:litre|l|ml|kg|g|gm|pcs|pack|tray)?\b", "", s, flags=re.I)
+    s = re.sub(r"\b(fresh|farm|pure|organic|best|packet|whole|natural|desi|cow)\b", "", s, flags=re.I)
+    tokens = s.strip().lower().split()
+    translated = []
+    for t in tokens:
+        if t in GROCERY_TRANSLATION_MAP:
+            translated.append(GROCERY_TRANSLATION_MAP[t])
+        elif len(t) > 2:
+            translated.append(t)
+    res = " ".join(translated).strip()
+    return res if res else "groceries"
+
 def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hinglish") -> dict[str, Any]:
     """Queries Swiggy Instamart MCP (https://mcp.swiggy.com/im) with intelligent catalog fallback."""
     # 1. Attempt live Swiggy MCP call
@@ -135,7 +219,7 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
     swiggy_speeches = {
         "hi": "मैंने आपके सभी मंगवाए गए सामानों के अलग-अलग स्विगी लिंक तैयार कर दिए हैं — आप कार्ड में हर प्रोडक्ट के सीधे लिंक पर टैप करके ऑर्डर कर सकते हैं।",
         "hinglish": "Maine aapke sabhi items ke liye alag-alag Swiggy links taiyar kar diye hain — aap card mein har product ke direct link par tap karke order kar sakte hain.",
-        "te": "నేను మీరు అడిగిన ప్రతి వస్తువు కోసం వేర్వేరు Swiggy లింకులను సిద్ధం చేశాను — మీరు కార్డ్‌లోని ప్రతి ప్రొడక్ట్ లింక్‌పై క్లిక్ చేసి నేరుగా ఆర్డర్ చేయవచ్చు.",
+        "te": "నేను మీరు అడిగిన ప్రతి వస్తువు కోసం వేర్వేరు Swiggy లింకులను సిద్ధం చేశాను — మీరు కార్డ్‌లోని ప్రతి ప్రొడక్ట్ లింక్‌పై క్లిಕ್ చేసి నేరుగా ఆర్డర్ చేయవచ్చు.",
         "tenglish": "Nenu meeru adigina prathi item kosam separate Swiggy links ready chesanu — meeru card lo unna direct link pai tap chesi order cheyavachu.",
         "ta": "நீங்கள் கேட்ட ஒவ்வொரு பொருளுக்கும் தனித்தனி Swiggy இணைப்புகளை தயார் செய்துள்ளேன் — கார்டில் உள்ள தனித்தனி லிங்க்குகள் மூலம் நேரடியாக ஆர்டர் செய்யலாம்.",
         "tanglish": "Naan ungalukku ovvoru item-kum separate Swiggy links ready panniten — card-il irukkum direct link-ai tap panni order pannikalam.",
@@ -146,6 +230,7 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
     }
     speech_summary = swiggy_speeches.get(ui_lang, swiggy_speeches["en"])
 
+    clean_primary_query = clean_swiggy_keyword(query)
     default_result = {
         "provider": "Swiggy Instamart",
         "mcp_server": "https://mcp.swiggy.com/im",
@@ -162,7 +247,7 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
                 "name": "Brown Whole Wheat Bread (400 g)",
                 "qty": "1 pack",
                 "price": "₹45",
-                "url": "https://www.swiggy.com/instamart/search?custom_back=true&query=brown+bread",
+                "url": "https://www.swiggy.com/instamart/search?custom_back=true&query=brown%20bread",
             },
             {
                 "name": "Farm Eggs (Tray)",
@@ -172,7 +257,7 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
             },
         ],
         "total": "₹132",
-        "order_url": f"https://www.swiggy.com/instamart/search?query={quote(query)}",
+        "order_url": f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(clean_primary_query or 'groceries')}",
         "swiggy_auth_url": auth_info["auth_url"] if auth_info else None,
         "speech_summary": speech_summary,
     }
@@ -183,12 +268,13 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
     prompt = (
         "You are the Swiggy Instamart Quick Commerce Engine. "
         "From the user's grocery request, extract the grocery items, reasonable INR prices, and quantities. "
+        "For each item, also provide 'search_query': a concise English keyword that Swiggy Instamart searches successfully (e.g. 'milk', 'brown bread', 'eggs', 'curd', 'butter', 'sugar', 'salt', 'maggi'). "
         "Return a valid JSON object matching: "
         '{"provider": "Swiggy Instamart", '
         '"eta": "10-15 mins", '
         '"delivery_fee": "FREE", '
         '"items": ['
-        '  {"name": "Item Name with brand/size", "qty": "e.g. 1 kg or 1 pack", "price": "₹XX"}'
+        '  {"name": "Item Name", "search_query": "concise English product keyword", "qty": "e.g. 1 kg or 1 pack", "price": "₹XX"}'
         '], '
         '"total": "₹XXX (sum of prices)", '
         f'"speech_summary": "{speech_summary}"'
@@ -205,10 +291,16 @@ def search_groceries_swiggy(query: str, lang: str = "hi-IN", ui_lang: str = "hin
             response_format={"type": "json_object"},
         )
         data = json.loads(comp.choices[0].message.content or "{}")
-        for it in data.get("items", []):
-            item_name = (it.get("name") or "").split("(")[0].strip() or it.get("name", "")
-            it["url"] = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(item_name)}"
-        data["order_url"] = f"https://www.swiggy.com/instamart/search?query={quote(query)}"
+        items = data.get("items", [])
+        primary_search = clean_primary_query
+        for it in items:
+            raw_target = it.get("search_query") or it.get("name") or ""
+            item_kw = clean_swiggy_keyword(raw_target)
+            it["url"] = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(item_kw)}"
+            if not primary_search or primary_search == "groceries":
+                primary_search = item_kw
+
+        data["order_url"] = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(primary_search or 'groceries')}"
         data["speech_summary"] = speech_summary
         data["mcp_server"] = SWIGGY_INSTAMART_ENDPOINT
         if auth_info:

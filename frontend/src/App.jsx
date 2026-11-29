@@ -89,6 +89,13 @@ export default function App() {
   const [memories, setMemories] = useState(() => loadMemories(userId));
   const [memorySummary, setMemorySummary] = useState(() => loadMemorySummary(userId));
   const [showPersonalization, setShowPersonalization] = useState(false);
+  const lastSpokenReplyRef = useRef('');
+
+  // Helper to format 10-digit phone number as space-separated digits so TTS reads it digit-by-digit
+  const formatPhoneDigits = (ph) => {
+    const raw = String(ph || '').replace(/\D/g, '').slice(-10);
+    return raw.length >= 7 ? raw.split('').join(' ') : ph;
+  };
 
   // Synchronize route and handle browser forward/back buttons
   useEffect(() => {
@@ -317,6 +324,7 @@ export default function App() {
       taskId: assignedTaskId,
       ...extra,
     });
+    lastSpokenReplyRef.current = text;
     speak(text, settings.lang);
   }, [addMessage, speak, settings.lang, activeTaskId]);
 
@@ -395,7 +403,7 @@ export default function App() {
     if (safety.level === 'warn') {
       reply(safety.message, { taskId });
     } else {
-      reply(`${enrichedContact.name} (${phone || upi}) ko ₹${amount} bhejna hai. Haan ya Nahi?`, { taskId });
+      reply(`${enrichedContact.name} (${formatPhoneDigits(phone || upi)}) ko ₹${amount} bhejna hai. Haan ya Nahi?`, { taskId });
     }
     setPendingUpi({ contact: enrichedContact, amount, warning: safety.message });
   }, [memories, reply]);
@@ -519,6 +527,17 @@ export default function App() {
     const initialTaskId = activeTaskId || 'general';
     addMessage('user', text, { id: userMsgId, taskId: initialTaskId });
 
+    // Handle explicit user request to repeat the previous assistant reply once
+    if (/\b(repeat|repeat again|dobara bolo|phir se bolo|phirse bolo|ek baar phir|malli cheppu|thirumba sollu|innomme heli|puna sanga)\b/i.test(text.trim())) {
+      if (lastSpokenReplyRef.current) {
+        speak(lastSpokenReplyRef.current, settings.lang);
+        addMessage('assistant', `(Repeat): ${lastSpokenReplyRef.current}`, { taskId: initialTaskId });
+      } else {
+        reply('Kripya apna sawal bolein, main madad karunga.', { taskId: initialTaskId });
+      }
+      return;
+    }
+
     // 0. Handle ContactPicker voice/text disambiguation before calling understand
     if (pickerContacts) {
       const lower = text.toLowerCase();
@@ -549,7 +568,7 @@ export default function App() {
         const enriched = { ...awaitingPhoneFor.contact, phone: extracted.phone, upi: `${extracted.phone}@upi` };
         const amt = awaitingPhoneFor.amount;
         setAwaitingPhoneFor(null);
-        reply(`${label} ka number ${extracted.phone} memory mein save ho gaya. Ab ₹${amt} bhejna hai. Haan ya Nahi?`, { taskId: 'upi' });
+        reply(`${label} ka number ${formatPhoneDigits(extracted.phone)} memory mein save ho gaya. Ab ₹${amt} bhejna hai. Haan ya Nahi?`, { taskId: 'upi' });
         setPendingUpi({ contact: enriched, amount: amt, warning: '' });
         return;
       }
@@ -561,7 +580,7 @@ export default function App() {
     const memExtract = extractPhoneMemory(text);
     if (memExtract?.phone && memExtract?.label) {
       upsertMemory(memExtract.label, memExtract.phone);
-      reply(`Save kar liya: ${memExtract.label} ka phone number ${memExtract.phone} memory mein hai.`, { taskId: initialTaskId });
+      reply(`Save kar liya: ${memExtract.label} ka phone number ${formatPhoneDigits(memExtract.phone)} memory mein hai.`, { taskId: initialTaskId });
       return;
     }
 
@@ -663,7 +682,7 @@ export default function App() {
       const link = { label: `WhatsApp ${mem?.label || contactName}`, url, destination: 'WhatsApp' };
       setActionLink(link);
       const guidance = getGuidanceRedirectText('WhatsApp', settings.uiLang);
-      reply(res.reply ? `${res.reply} ${guidance}` : `${mem?.label || contactName} (${phone}) ke liye WhatsApp link taiyaar hai. ${guidance}`, {
+      reply(res.reply ? `${res.reply} ${guidance}` : `${mem?.label || contactName} (${formatPhoneDigits(phone)}) ke liye WhatsApp link taiyaar hai. ${guidance}`, {
         link,
         copilot: { taskType: 'whatsapp', targetUrl: url, targetLabel: `Open WhatsApp Chat →` },
         intent: 'whatsapp',

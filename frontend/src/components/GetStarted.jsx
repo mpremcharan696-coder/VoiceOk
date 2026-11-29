@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HIGO_HTML } from './higoMarkup';
 import { initHigoInteractions } from './higoInteractions';
 import { initHigoCanvas } from './higoCanvas';
-import { authenticatePasskey, loadUsers, setActiveUserId, upsertUser } from '../lib/authStore';
+import { loadUsers, setActiveUserId, upsertUser } from '../lib/authStore';
 import { LANDING_LANGUAGES, getLandingTranslation } from '../lib/landingTranslations';
 import {
   loginWithGoogle,
@@ -11,7 +11,7 @@ import {
   sendPasswordlessEmail,
 } from '../lib/firebase';
 import { useSpeechOut } from '../hooks/useSpeechOut';
-import { Radio, Mic, Key, Mail, Lock, Check, Sparkles, Send, UserPlus, LogIn, Loader2 } from 'lucide-react';
+import { Radio, Mic, Mail, Lock, Check, Sparkles, Send, UserPlus, LogIn, Loader2 } from 'lucide-react';
 import './landing.css';
 
 export default function GetStarted({ onRegister, onLogin, voiceCommand, initialShowLogin = false, onLanguageChange }) {
@@ -44,7 +44,6 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
   const [nameInput, setNameInput] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
   const [linkSent, setLinkSent] = useState(false);
-  const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [voiceLoginActive, setVoiceLoginActive] = useState(false);
@@ -398,33 +397,6 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
     onLogin(demoUser);
   };
 
-  // Passkey Login Handler
-  const handlePasskeyLogin = async () => {
-    setStatusMsg('');
-    setPasskeyLoading(true);
-    const currentUsers = loadUsers();
-    try {
-      const auth = await authenticatePasskey();
-      if (auth?.ok && currentUsers.length > 0) {
-        const matched = currentUsers.find((u) => u.credentialId === auth.credentialId) || currentUsers[0];
-        setActiveUserId(matched.id);
-        onLogin(matched);
-        return;
-      }
-      if (currentUsers.length > 0) {
-        // Fallback to first registered user
-        setActiveUserId(currentUsers[0].id);
-        onLogin(currentUsers[0]);
-        return;
-      }
-      setStatusMsg('Koi passkey user nahi mila. Kripya pehle Register karein.');
-    } catch {
-      setStatusMsg('Passkey authentication cancel ho gaya ya supported nahi hai.');
-    } finally {
-      setPasskeyLoading(false);
-    }
-  };
-
   // Gmail / Password & Passwordless Sign-In Handler
   const handleEmailPasswordLogin = async (e) => {
     e.preventDefault();
@@ -699,6 +671,54 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
             );
           })}
         </div>
+
+        {/* Guaranteed Clickable Login & Register Action Buttons */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <button
+            type="button"
+            id="topbar-login-btn"
+            onClick={openLogin}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 20,
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              background: '#1b1914',
+              color: '#f5b800',
+              border: '1.5px solid #f5b800',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+            }}
+          >
+            <LogIn size={14} />
+            <span>{t.loginBtn || 'Login'}</span>
+          </button>
+          <button
+            type="button"
+            id="topbar-register-btn"
+            onClick={() => onRegister?.(currentLang)}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 20,
+              fontSize: '0.82rem',
+              fontWeight: 800,
+              background: '#f5b800',
+              color: '#1b1914',
+              border: '1.5px solid #f5b800',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              boxShadow: '0 2px 8px rgba(245, 184, 0, 0.3)',
+            }}
+          >
+            <UserPlus size={14} />
+            <span>{t.registerBtn || 'Register'}</span>
+          </button>
+        </div>
       </div>
 
       {/* The full voiceOK landing page DOM */}
@@ -837,38 +857,6 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
                 <Sparkles size={18} color="#1b1914" />
                 <span>🚀 1-Tap Guest Access (No Password Needed)</span>
               </button>
-            </div>
-
-            {/* TOP SECTION 1: One-Tap Passkey Login */}
-            <div style={{ marginBottom: 18 }}>
-              <button
-                type="button"
-                onClick={handlePasskeyLogin}
-                disabled={passkeyLoading}
-                style={{
-                  width: '100%',
-                  padding: '13px 16px',
-                  backgroundColor: '#1b1914',
-                  color: '#f5b800',
-                  border: '2px solid #f5b800',
-                  borderRadius: 12,
-                  fontWeight: 700,
-                  fontSize: '15px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 10,
-                  boxShadow: '0 4px 14px rgba(245, 184, 0, 0.25)',
-                  transition: 'transform 0.15s ease',
-                }}
-              >
-                <Key size={18} />
-                <span>{passkeyLoading ? 'Authenticating...' : t.passkeyTitle}</span>
-              </button>
-              <div style={{ fontSize: '12px', color: '#6b7280', textAlign: 'center', marginTop: 5 }}>
-                {t.passkeySub}
-              </div>
             </div>
 
             {/* TOP SECTION 2: Gmail / Password & Passwordless Sign-In */}

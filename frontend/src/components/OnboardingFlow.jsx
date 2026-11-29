@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Camera, MapPin, Users, Check, Mic, Square, Radio, ShoppingCart, Key, Sparkles, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Camera, MapPin, Users, Check, Mic, Square, Radio, ShoppingCart, Sparkles, ShieldCheck } from 'lucide-react';
 import { useSpeechIn } from '../hooks/useSpeechIn';
 import { useSpeechOut } from '../hooks/useSpeechOut';
-import { registerPasskey, upsertUser } from '../lib/authStore';
+import { upsertUser } from '../lib/authStore';
 import { mergeContacts, parseContactsText, saveMemories, saveSettings } from '../lib/memoryStore';
 
 export const ONBOARDING_LANG_OPTIONS = [
@@ -84,21 +84,19 @@ export default function OnboardingFlow({ onComplete, onBack, initialLangId = 'en
     fileRef.current?.click();
   };
 
-  const finishRegistration = async () => {
+  const finishRegistration = () => {
     const cleanPhone = phone.replace(/\D/g, '').slice(-10) || '9876543210';
     const cleanName = name.trim() || 'User';
     const cleanEmail = email.trim().toLowerCase() || `${cleanName.toLowerCase().replace(/\s+/g, '')}@gmail.com`;
     const userId = `user_${cleanPhone}`;
-
-    const auth = await registerPasskey(userId, cleanName);
 
     const user = upsertUser({
       id: userId,
       name: cleanName,
       email: cleanEmail,
       phone: cleanPhone,
-      authMethod: auth.method,
-      credentialId: auth.credentialId,
+      password: password || '123456',
+      authMethod: 'direct',
       swiggyConnected,
     });
 
@@ -287,7 +285,7 @@ export default function OnboardingFlow({ onComplete, onBack, initialLangId = 'en
             </label>
 
             <label>
-              <span>Password (or Passkey will be used)</span>
+              <span>Password</span>
               <input
                 type="password"
                 value={password}

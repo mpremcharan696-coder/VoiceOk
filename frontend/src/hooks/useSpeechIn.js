@@ -141,7 +141,8 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
     };
 
     rec.onresult = (event) => {
-      if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.speaking) {
+      // Discard input if assistant is currently speaking through speakers to prevent loop
+      if (typeof window !== 'undefined' && (window.__isAssistantSpeaking || (window.speechSynthesis && window.speechSynthesis.speaking))) {
         return;
       }
 
@@ -151,21 +152,20 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
         .join(' ')
         .trim();
 
-      latestTranscriptRef.current = current;
-      setTranscript(current);
+      if (current) {
+        latestTranscriptRef.current = current;
+        setTranscript(current);
 
-      const isFinal = event.results[event.results.length - 1]?.isFinal;
-      if (isFinal && current && !latestTranscriptRef.current.dispatched) {
-        latestTranscriptRef.current.dispatched = true;
-        const textToDispatch = current;
-        latestTranscriptRef.current = '';
-        setTranscript('');
-        onResultRef.current?.(textToDispatch);
-        if (!alwaysListen) {
-          shouldListenRef.current = false;
-          try { rec.stop(); } catch {}
-          setListening(false);
-        }
+        // Turn off voice button after 4 seconds of silence and send the message
+        silenceTimerRef.current = setTimeout(() => {
+          const textToSend = latestTranscriptRef.current.trim();
+          if (textToSend) {
+            latestTranscriptRef.current = '';
+            setTranscript('');
+            stop();
+            onResultRef.current?.(textToSend);
+          }
+        }, 4000);
       }
     };
 

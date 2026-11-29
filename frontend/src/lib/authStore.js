@@ -75,53 +75,13 @@ function randomChallenge() {
 }
 
 /**
- * Attempts WebAuthn Passkey / Phone Lock registration.
- * Falls back cleanly to keyless local profile if unsupported or cancelled.
+ * Direct instant authentication helper without WebAuthn / Passkey prompts.
  */
 export async function registerPasskey(userId, displayName) {
-  if (typeof window === 'undefined' || !window.PublicKeyCredential || !navigator.credentials?.create) {
-    return { method: 'fallback', credentialId: null };
-  }
-  try {
-    const cred = await navigator.credentials.create({
-      publicKey: {
-        challenge: randomChallenge(),
-        rp: { name: 'voiceOK Assistant' },
-        user: {
-          id: new TextEncoder().encode(userId),
-          name: displayName || userId,
-          displayName: displayName || 'voiceOK User',
-        },
-        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-        authenticatorSelection: { userVerification: 'preferred' },
-        timeout: 30000,
-      },
-    });
-    return { method: 'passkey', credentialId: cred?.id || null };
-  } catch {
-    return { method: 'fallback', credentialId: null };
-  }
+  return { method: 'direct', credentialId: null };
 }
 
-/**
- * Attempts WebAuthn Passkey / Phone Lock login.
- * Falls back cleanly to local user match if unsupported or cancelled.
- */
 export async function authenticatePasskey() {
-  if (typeof window === 'undefined' || !window.PublicKeyCredential || !navigator.credentials?.get) {
-    return { ok: false, method: 'fallback' };
-  }
-  try {
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge: randomChallenge(),
-        userVerification: 'preferred',
-        timeout: 30000,
-      },
-    });
-    return { ok: Boolean(assertion), method: 'passkey', credentialId: assertion?.id || null };
-  } catch {
-    return { ok: false, method: 'fallback' };
-  }
+  return { ok: true, method: 'direct', credentialId: null };
 }
 

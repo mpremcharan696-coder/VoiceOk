@@ -57,6 +57,18 @@ function getBestVoice(voices, targetLang, text) {
   return voices.find((v) => v.default) || voices[0] || null;
 }
 
+/**
+ * Formats any 10-digit phone number in the speech text into space-separated individual digits
+ * so the Speech Synthesis engine reads each digit individually (e.g. "9 8 7 6 5 4 3 2 1 0")
+ * instead of saying "nine billion eight hundred seventy six million...".
+ */
+function formatPhoneNumbersForSpeech(text) {
+  if (!text) return '';
+  return text.replace(/(?:\+?91[\s-]?)?([6-9]\d{9})\b/g, (_match, digits) => {
+    return digits.split('').join(' ');
+  });
+}
+
 export function useSpeechOut() {
   const [caption, setCaption] = useState('');
   const timerRef = useRef(null);
@@ -92,6 +104,7 @@ export function useSpeechOut() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
+        window.__isAssistantSpeaking = true;
 
         let availableVoices = voicesRef.current;
         if (!availableVoices || availableVoices.length === 0) {
@@ -99,9 +112,10 @@ export function useSpeechOut() {
           voicesRef.current = availableVoices;
         }
 
-        const chosenVoice = getBestVoice(availableVoices, lang, text);
+        const speechFormattedText = formatPhoneNumbersForSpeech(text);
+        const chosenVoice = getBestVoice(availableVoices, lang, speechFormattedText);
 
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(speechFormattedText);
         if (chosenVoice) {
           utter.voice = chosenVoice;
           utter.lang = chosenVoice.lang || lang;
@@ -115,9 +129,18 @@ export function useSpeechOut() {
         activeUtteranceRef.current = utter;
         utter.onend = () => {
           activeUtteranceRef.current = null;
+          // Cooldown ensures speaker sound has fully stopped before mic un-mutes
+          setTimeout(() => {
+            if (typeof window !== 'undefined') {
+              window.__isAssistantSpeaking = false;
+            }
+          }, 800);
         };
         utter.onerror = () => {
           activeUtteranceRef.current = null;
+          if (typeof window !== 'undefined') {
+            window.__isAssistantSpeaking = false;
+          }
         };
 
         setTimeout(() => {
@@ -125,6 +148,9 @@ export function useSpeechOut() {
         }, 30);
       } catch (err) {
         console.warn('SpeechSynthesis error:', err);
+        if (typeof window !== 'undefined') {
+          window.__isAssistantSpeaking = false;
+        }
       }
     }
   }, []);
