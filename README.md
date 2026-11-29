@@ -1,15 +1,14 @@
-# voiceOK — India's Voice Super-Platform
+# voiceOK — India's Multilingual Voice Assistant & Commerce Platform
 
-> **Scaler x Wispr Flow Hackathon — Round 2**  
-> **Theme:** Everyday Access for All / India Runs on Voice
+> An accessible, voice-first digital assistant engineered for Bharat — supporting Indian languages, voice UPI payments, grocery search, deals, and daily tasks.
 
-**voiceOK** is a hands-free, voice-first platform engineered for Bharat. Users speak naturally in **Telugu, Tamil, Kannada, Hindi, Marathi, Hinglish, Tenglish, Tanglish, Kanglish, or English**. voiceOK listens, displays interactive visual confirmation, and triggers actions across commerce, payments, entertainment, and everyday tasks with single-tap or hands-free execution.
+**voiceOK** is a hands-free, voice-first web application designed for accessibility across India. Users speak naturally in **Telugu, Tamil, Kannada, Hindi, Marathi, Hinglish, Tenglish, Tanglish, Kanglish, or Indian English**. voiceOK listens, displays interactive visual confirmation, and triggers actions across commerce, payments, entertainment, and everyday tasks with direct official application links.
 
 ---
 
-## 🚀 One-Command Start (Zero Keys Required)
+## 🚀 Quick Start with Docker
 
-You can launch and explore the full application with a single command. **No secret API keys (like OpenAI, Google, Groq) are required to start or evaluate the app.**
+You can launch and run the entire application locally with a single command. **No external API keys are required to start.**
 
 ```bash
 docker compose up --build
@@ -19,76 +18,77 @@ docker compose up --build
 - **Backend API:** [http://localhost:8000](http://localhost:8000)
 - **Interactive Swagger Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
 
-> **Chrome Recommended:** For full voice input via the browser's Web Speech API, open the site in Google Chrome. For other browsers, all voice buttons and direct text modes work seamlessly.
+> **Browser Speech Support:** For voice recognition using the Web Speech API, Google Chrome or Chromium-based browsers are recommended. Direct text input and touch controls are fully functional across all browsers.
 
-### 🔑 Keyless Mode vs. Smart Mode
+---
 
-| Feature | Keyless Mode (Default — Zero Keys) | Smart Mode (With Optional `GROQ_API_KEY`) |
+### 🔑 Offline Mode vs. Smart Cloud Mode
+
+| Feature | Offline Mode (Default — Zero Keys) | Smart Cloud Mode (With Optional Keys) |
 |---|---|---|
-| **Landing Highway Road** | ✅ Full 3D animated road with 8 milestone chapters | ✅ Full 3D animated road with 8 milestone chapters |
-| **Authentication** | ✅ 1-Tap Biometric Passkey / Phone Lock, Email & Google | ✅ 1-Tap Biometric Passkey / Phone Lock, Email & Google |
-| **Voice UPI Payments** | ✅ Local regex & numeral matcher (Google Pay, PhonePe, Paytm) | ✅ LLM-parsed amounts, payee disambiguation & safety confirmation |
-| **Swiggy Grocery & Food** | ✅ Offline catalog matching + direct Swiggy order cards | ✅ Swiggy MCP live inventory lookup + automated cart flow |
-| **Price Comparison** | ✅ Live Amazon, Flipkart, Croma deals & price comparisons | ✅ Multi-retailer price aggregator |
-| **Movie Tickets** | ✅ Direct BookMyShow showtimes & cinema ticket deep-links | ✅ Voice-activated showtimes search & seat selection |
-| **WhatsApp by Voice** | ✅ Instant `wa.me` message generator in any language | ✅ Dynamic message composition and contact lookup |
-| **YouTube & Music** | ✅ Direct YouTube & YouTube Music playback links | ✅ Voice query processing and song recommendation |
+| **Landing Visual Tour** | ✅ Interactive canvas road with 8 milestone chapters | ✅ Interactive canvas road with 8 milestone chapters |
+| **Authentication** | ✅ Passwordless email sign-in & Google authentication | ✅ Passwordless email sign-in & Google authentication |
+| **Voice UPI Payments** | ✅ Local regex & numeral matcher (Google Pay, PhonePe, Paytm) | ✅ LLM-parsed amounts, payee disambiguation & safety verification |
+| **Swiggy Grocery & Food** | ✅ Direct Swiggy Instamart search links for requested items | ✅ Swiggy MCP tool discovery and live catalog search |
+| **Price Comparison** | ✅ Direct search links to Amazon, Flipkart, and Croma | ✅ Search result snippet price extraction and validation |
+| **Movie Tickets** | ✅ Direct BookMyShow showtime and theatre search links | ✅ Snippet-verified cinema listings and showtimes |
+| **WhatsApp by Voice** | ✅ Instant `wa.me` message composer in any language | ✅ Relationship contact lookup and message drafting |
+| **YouTube & Music** | ✅ Direct YouTube & YouTube Music playback links | ✅ Voice query processing and song recommendations |
 | **Indic Languages** | ✅ 10 Indian regional languages supported offline | ✅ High-speed Indic LLM response synthesis |
 
-If an optional feature requires an API key that is not set, voiceOK displays a clear, graceful status message (`"Smart mode key not set. Using local offline voice parser."`) and seamlessly continues operating.
+If an optional feature requires an API key that is not set, voiceOK gracefully falls back to local processing without disruption.
 
 ---
 
-## 🌟 Key Features
+## 🌟 Core Features
 
-1. **Hands-Free UPI Payments (`#upi`)**
-   - Say: *"Rahul ko 500 rupaye bhej do"* or *"Amma ki 200 transfer cheyyi"*.
-   - Automatically fills payee and amount. Displays side-by-side Google Pay, PhonePe, and Paytm direct links with ₹2,000 safety threshold warnings and limits above ₹5,000.
-   - **User enters their own PIN in their UPI app** — voiceOK never executes transactions autonomously.
+1. **Voice-Assisted UPI Payments (`#upi`)**
+   - Speak naturally: *"Rahul ko 500 rupaye bhej do"* or *"Amma ki 200 transfer cheyyi"*.
+   - Pre-fills recipient and amount. Generates direct links for Google Pay, PhonePe, and Paytm with ₹2,000 threshold safety warnings.
+   - **Non-custodial by design:** All payments are confirmed and authorized inside the user's official UPI app with their secret UPI PIN.
 
-2. **Swiggy Instamart Grocery & Food (`#grocery`)**
-   - Say: *"Order milk, bread and eggs on Swiggy"* or *"Doodh aur bread mangwa do"*.
-   - 10-15 minute grocery delivery powered by Swiggy Instamart and Model Context Protocol (MCP) tool integration.
+2. **Swiggy Instamart Grocery Search (`#grocery`)**
+   - Speak: *"Order milk, bread and eggs on Swiggy"* or *"Doodh aur bread mangwa do"*.
+   - Connects to Swiggy MCP (`https://mcp.swiggy.com/im`) with automatic tool discovery and direct product search links.
 
-3. **Shopping & Price Comparison (`#shopping`)**
-   - Say: *"Best deal on boAt earphones across Amazon and Flipkart"*.
-   - Compares real-time product prices across Amazon, Flipkart, and Croma with lowest-price badges.
+3. **Product Price Search (`#shopping`)**
+   - Speak: *"Best deal on boAt earphones across Amazon and Flipkart"*.
+   - Searches verified deals across Amazon, Flipkart, and Croma with validated pricing and store links.
 
-4. **Movie Tickets & Cinema (`#movie`)**
-   - Say: *"Book 2 tickets for tomorrow evening movie show"*.
-   - Live cinema showtimes, trailers, theatre seating, and direct BookMyShow booking links.
+4. **Cinema Showtimes & Tickets (`#movie`)**
+   - Speak: *"Showtimes for Pushpa 2"* or *"BookMyShow movie tickets"*.
+   - Direct BookMyShow and cinema listings for movies, showtimes, and nearby multiplexes.
 
-5. **Visual Camera & Bill Scanner (`#photo`)**
-   - Snap or upload any electricity bill, grocery receipt, prescription, or document.
-   - Multimodal AI inspects bill details, verifies amounts, and creates Cloudinary links with 1-tap WhatsApp sharing.
+5. **Camera & Document Scanner (`#photo`)**
+   - Capture or upload receipts, bills, prescriptions, or documents.
+   - Multimodal AI inspects document details, verifies totals, and enables 1-tap WhatsApp sharing.
 
 6. **WhatsApp by Voice (`#whatsapp`)**
-   - Say: *"Tell Mom I am reaching in 10 minutes"* or *"Bete ko bolo kal subah milte hain"*.
-   - Hands-free message composition to saved relationship contacts (*Beta*, *Kirana*, *Doctor*).
+   - Speak: *"Tell Mom I am reaching in 10 minutes"* or *"Bete ko bolo kal subah milte hain"*.
+   - Hands-free message composition to saved relationship contacts (*Mom*, *Beta*, *Doctor*).
 
-7. **YouTube Music & Entertainment (`#youtube`)**
-   - Say: *"Play old Hindi hit songs"* or *"Morning calm flute music"*.
-   - Direct hands-free streaming without manual typing or searching.
+7. **YouTube & Music Playback (`#youtube`)**
+   - Speak: *"Play old Hindi hit songs"* or *"Morning calm flute music"*.
+   - Direct audio and video streaming links without typing.
 
-8. **100% Indian Multilingual AI & Biometric Passkey (`#multilingual`)**
-   - Native support for Telugu, Tamil, Kannada, Hindi, Marathi, Hinglish, Tenglish, Tanglish, Kanglish, and Indian English.
-   - 1-tap biometric Passkey (Fingerprint, Face ID, Screen Lock) with WebAuthn and zero password friction.
+8. **Multilingual Architecture**
+   - Full localization across 10 languages: Telugu, Tamil, Kannada, Hindi, Marathi, Hinglish, Tenglish, Tanglish, Kanglish, and Indian English.
 
 ---
 
-## 🛠️ Tech Stack & Architecture
+## 🛠️ Architecture & Tech Stack
 
 - **Frontend:** React 18, Vite 6, Lucide Icons, Canvas 3D Highway Road, Web Speech API (`SpeechRecognition` & `SpeechSynthesis`).
 - **Backend:** FastAPI, Python 3.11, Uvicorn, Pydantic v2, SlowAPI rate-limiting.
 - **Model Integration (Optional):** Groq API (`openai/gpt-oss-20b` for intent routing, `qwen/qwen3.8-27b` for multilingual Indic text generation, `llama-3.2-11b-vision-preview` for bill scanning).
-- **Tools & Protocols:** Swiggy MCP Server integration, Cloudinary Media API, WebAuthn Passkeys.
+- **Tools & Protocols:** Swiggy MCP (Model Context Protocol) Server integration, Cloudinary Media API.
 - **Containerization:** Docker & Docker Compose v2.
 
 ---
 
 ## 🧪 Testing & Verification
 
-All automated tests can be run locally or inside the container:
+Automated test suites ensure reliability across both frontend and backend:
 
 ### 1. Frontend Unit Tests (44/44 passing)
 ```bash
@@ -96,7 +96,7 @@ cd frontend
 npm install
 npm test
 ```
-*Validates intent matcher, numeral conversions, multi-language speech triggers, safety limit handlers, and honest non-overclaiming card copy.*
+*Validates intent matcher, numeral conversions, multi-language speech triggers, safety limit handlers, and truthful non-overclaiming card copy.*
 
 ### 2. Backend Logic Unit Tests (20/20 passing)
 ```bash
@@ -123,13 +123,13 @@ python tests/secret_scan.py
 
 ## ⚙️ Configuration (Optional `.env`)
 
-To enable Smart Mode with live cloud LLMs, copy `.env.example` to `.env`:
+To enable cloud AI models, copy `.env.example` to `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Add your keys:
+Add your optional configuration keys:
 ```env
 GROQ_API_KEY=your_groq_api_key
 TAVILY_API_KEY=your_tavily_api_key
@@ -140,19 +140,17 @@ CLOUDINARY_API_SECRET=your_cloudinary_secret
 
 ---
 
-## ☁️ Deploy to Render (Cloud Hosting with Environment Variables)
+## ☁️ Production Deployment (Render)
 
-The repository includes a ready-to-use **`render.yaml` Blueprint** for 1-click deployment on [Render](https://render.com):
+The repository includes a production-ready **`render.yaml` Blueprint** for automated deployment on [Render](https://render.com):
 
-1. **Push your code to a public GitHub repository.**
-2. Go to [Render Dashboard](https://dashboard.render.com/) → **New** → **Blueprint**.
-3. Select your GitHub repository. Render will automatically configure both services:
-   - **`voiceok-backend`**: FastAPI Python web service. Enter your secret keys (`GROQ_API_KEY`, `TAVILY_API_KEY`, `CLOUDINARY_*`) in the Render Environment Variables tab.
-   - **`voiceok-frontend`**: Vite React static site. Render automatically links `VITE_BACKEND_URL` to your backend host.
-4. **Live Hosted Site & Docker Integration:**
-   - The live website automatically communicates with the Render backend where your API keys are securely managed.
-   - You can also run the local Docker container connected to the live Render backend by setting `VITE_BACKEND_URL=https://your-backend.onrender.com` in `docker-compose.yml` or setting the Cloud Backend Server URL in the app's **Personalization & Memory** settings.
-   - **Zero API keys are hardcoded in Docker, git, or client code.**
+- **Backend**: FastAPI web service (`voiceok-backend`) on Python 3.11 with rate limiting and health checks.
+- **Frontend**: Vite React static application (`voiceok-frontend`) served via global edge CDN.
+
+### Live URLs
+- **Web Application**: [https://voiceok-frontend.onrender.com](https://voiceok-frontend.onrender.com)
+- **API Backend**: [https://voiceok-backend.onrender.com](https://voiceok-backend.onrender.com)
+- **API Documentation**: [https://voiceok-backend.onrender.com/docs](https://voiceok-backend.onrender.com/docs)
 
 ---
 
@@ -160,4 +158,4 @@ The repository includes a ready-to-use **`render.yaml` Blueprint** for 1-click d
 
 1. **Non-Custodial Payments:** voiceOK never stores credit card details, bank credentials, or UPI PINs. All payment execution occurs in the user's official UPI app (GPay, PhonePe, Paytm).
 2. **Local Storage First:** Contact nicknames, memories, and chat history are saved securely on the user's device (`localStorage`).
-3. **No Hidden Costs:** Completely open-source browser application with zero mandatory installs.
+3. **No Hidden Transactions:** voiceOK finds services and generates direct links — the final action is always confirmed by the user.
