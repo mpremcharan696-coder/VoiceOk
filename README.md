@@ -131,8 +131,8 @@ cp .env.example .env
 
 Add your keys:
 ```env
-GROQ_API_KEY=gsk_your_groq_key_here
-TAVILY_API_KEY=tvly_optional_search_key_here
+GROQ_API_KEY=your_groq_api_key
+TAVILY_API_KEY=your_tavily_api_key
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_key
 CLOUDINARY_API_SECRET=your_cloudinary_secret
