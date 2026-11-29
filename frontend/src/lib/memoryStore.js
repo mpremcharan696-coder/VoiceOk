@@ -1,3 +1,5 @@
+import { LANDING_LANGUAGES } from './landingTranslations';
+
 const keyFor = (base, userId) => (userId ? `${base}_${userId}` : base);
 const getItemWithFallback = (base, legacyBase, userId) => {
   return localStorage.getItem(keyFor(base, userId)) || localStorage.getItem(keyFor(legacyBase, userId)) || '';
@@ -13,6 +15,12 @@ export function loadSettings(userId) {
   try {
     const raw = getItemWithFallback('voiceok_personalization', 'jarvis_personalization', userId);
     const loaded = { ...DEFAULT_SETTINGS, ...JSON.parse(raw || '{}') };
+    const preferredLang = localStorage.getItem('voiceok_preferred_lang');
+    if (preferredLang) {
+      loaded.uiLang = preferredLang;
+      const match = LANDING_LANGUAGES.find((l) => l.id === preferredLang);
+      if (match) loaded.lang = match.voiceCode;
+    }
     if (!loaded.wakeWord || loaded.wakeWord.toLowerCase() === 'dost') {
       loaded.wakeWord = 'voiceok';
     }
@@ -23,6 +31,9 @@ export function loadSettings(userId) {
 }
 
 export function saveSettings(settings, userId) {
+  if (settings?.uiLang) {
+    localStorage.setItem('voiceok_preferred_lang', settings.uiLang);
+  }
   localStorage.setItem(keyFor('voiceok_personalization', userId), JSON.stringify(settings));
 }
 

@@ -46,6 +46,7 @@ export default function PersonalizationModal({
     } else {
       localStorage.removeItem('voiceok_backend_url');
     }
+    localStorage.setItem('voiceok_preferred_lang', uiLang);
     onSaveSettings({
       wakeWord: (wakeWord.trim().toLowerCase() !== 'dost' ? wakeWord.trim().toLowerCase() : 'voiceok') || 'voiceok',
       lang,

@@ -14,7 +14,7 @@ import { useSpeechOut } from '../hooks/useSpeechOut';
 import { Radio, Mic, Key, Mail, Lock, Check, Sparkles, Send, UserPlus, LogIn, Loader2 } from 'lucide-react';
 import './landing.css';
 
-export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
+export default function GetStarted({ onRegister, onLogin, voiceCommand, initialShowLogin = false, onLanguageChange }) {
   const containerRef = useRef(null);
   const { speak } = useSpeechOut();
 
@@ -23,7 +23,21 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
     return localStorage.getItem('voiceok_preferred_lang') || 'en';
   });
 
-  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(initialShowLogin);
+
+  const openLogin = () => {
+    setShowLoginModal(true);
+    if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      window.history.pushState(null, '', '/login');
+    }
+  };
+
+  const closeLogin = () => {
+    setShowLoginModal(false);
+    if (typeof window !== 'undefined' && window.location.pathname === '/login') {
+      window.history.pushState(null, '', '/');
+    }
+  };
   const [authMode, setAuthMode] = useState('password'); // 'password' | 'passwordless' | 'signup'
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
@@ -155,6 +169,9 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
     setCurrentLang(langObj.id);
     localStorage.setItem('voiceok_preferred_lang', langObj.id);
     applyTranslations(langObj.id);
+    if (onLanguageChange) {
+      onLanguageChange(langObj);
+    }
     if (speakAck) {
       const acks = {
         te: 'మీరు తెలుగు భాషను ఎంచుకున్నారు.',
@@ -186,7 +203,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
   };
 
   const handleStartVoiceLogin = () => {
-    setShowLoginModal(true);
+    openLogin();
     setVoiceLoginActive(true);
     setVoiceLoginStatus('Sun raha hoon... Mobile number ya naam boliye.');
     const langObj = LANDING_LANGUAGES.find((l) => l.id === currentLang);
@@ -226,7 +243,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
     // If Voice Login is active (or modal is open) and user speaks credentials or cancel
     if (voiceLoginActive || showLoginModal) {
       if (/\b(cancel|close|band karo|hatao|radd karo|exit)\b/i.test(lower)) {
-        setShowLoginModal(false);
+        closeLogin();
         setVoiceLoginActive(false);
         setVoiceLoginStatus('');
         const langObj = LANDING_LANGUAGES.find((l) => l.id === currentLang);
@@ -254,7 +271,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
             ? `Welcome ${matched.name || 'back'}! Opening dashboard.`
             : `Swagat hai ${matched.name || ''}! Dashboard khul raha hai.`;
           speak(welcome, langObj?.voiceCode || 'hi-IN');
-          setShowLoginModal(false);
+          closeLogin();
           setVoiceLoginActive(false);
           onLogin(matched);
           return;
@@ -275,7 +292,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
             ? `Account created for ${phone10}. Welcome to voiceOK!`
             : `${phone10} ke saath naya account ban gaya hai. Swagat hai!`;
           speak(welcome, langObj?.voiceCode || 'hi-IN');
-          setShowLoginModal(false);
+          closeLogin();
           setVoiceLoginActive(false);
           onLogin(newUser);
           return;
@@ -291,7 +308,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
             ? `Welcome ${matched.name}! Opening dashboard.`
             : `Swagat hai ${matched.name}! Dashboard khul raha hai.`;
           speak(welcome, langObj?.voiceCode || 'hi-IN');
-          setShowLoginModal(false);
+          closeLogin();
           setVoiceLoginActive(false);
           onLogin(matched);
           return;
@@ -561,7 +578,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
     loginBtns.forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        setShowLoginModal(true);
+        openLogin();
       });
     });
 
@@ -586,7 +603,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
     // Initialize Higo interaction scripts
     initHigoInteractions({
       onRegister: () => onRegister?.(currentLang),
-      onLogin: () => setShowLoginModal(true),
+      onLogin: () => openLogin(),
     });
 
     // Initialize Higo 3D Canvas
@@ -689,7 +706,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
             padding: 20,
             backdropFilter: 'blur(5px)',
           }}
-          onClick={() => setShowLoginModal(false)}
+          onClick={closeLogin}
         >
           <div
             style={{
@@ -717,7 +734,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
               </div>
               <button
                 type="button"
-                onClick={() => setShowLoginModal(false)}
+                onClick={closeLogin}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -1045,7 +1062,7 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand }) {
               <button
                 type="button"
                 onClick={() => {
-                  setShowLoginModal(false);
+                  closeLogin();
                   onRegister?.(currentLang);
                 }}
                 style={{

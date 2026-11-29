@@ -22,7 +22,9 @@ export default function OnboardingFlow({ onComplete, onBack, initialLangId = 'en
   const { speak } = useSpeechOut();
 
   // Find language already selected upfront so we DON'T ask again
-  const matchedLang = ONBOARDING_LANG_OPTIONS.find((l) => l.id === initialLangId) || ONBOARDING_LANG_OPTIONS[4];
+  const savedLangId = typeof window !== 'undefined' ? localStorage.getItem('voiceok_preferred_lang') : null;
+  const effectiveLangId = savedLangId || initialLangId || 'en';
+  const matchedLang = ONBOARDING_LANG_OPTIONS.find((l) => l.id === effectiveLangId) || ONBOARDING_LANG_OPTIONS[4];
 
   // 4 Steps: 1 = Account Details, 2 = Swiggy Connect, 3 = Import Contacts, 4 = Review Profile
   const [step, setStep] = useState(1);

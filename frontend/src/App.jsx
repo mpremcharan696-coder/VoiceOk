@@ -28,6 +28,8 @@ import PersonalizationModal from './components/PersonalizationModal';
 import TranscriptPanel from './components/TranscriptPanel';
 import UpiLink from './components/UpiLink';
 import TasksHub, { TASK_DEFINITIONS } from './components/TasksHub';
+import LanguageSelector from './components/LanguageSelector';
+import { LANDING_LANGUAGES } from './lib/landingTranslations';
 import ThinkingStatus from './components/chat/ThinkingStatus';
 import ChatComposer from './components/chat/ChatComposer';
 import ChatMessage from './components/chat/ChatMessage';
@@ -66,13 +68,103 @@ export default function App() {
   const { caption, speak } = useSpeechOut();
   const { understand } = useBackend();
 
+  const getInitialPath = () => {
+    if (typeof window === 'undefined') return '/';
+    return (window.location.pathname.toLowerCase().replace(/\/$/, '') || '/');
+  };
+
+  const [currentPath, setCurrentPath] = useState(getInitialPath);
+
   const [mode, setMode] = useState('voice'); // Default to Voice Chat Mode
-  const [activeTaskId, setActiveTaskId] = useState('all'); // Show all tasks & voice stage by default
+  const [activeTaskId, setActiveTaskId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/';
+      if (p === '/dashboard' || p === '/hub') return null;
+    }
+    return 'all';
+  });
   const [settings, setSettings] = useState(() => loadSettings(userId));
   const [messages, setMessages] = useState(() => loadHistory(userId));
   const [memories, setMemories] = useState(() => loadMemories(userId));
   const [memorySummary, setMemorySummary] = useState(() => loadMemorySummary(userId));
   const [showPersonalization, setShowPersonalization] = useState(false);
+
+  // Synchronize route and handle browser forward/back buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      const p = getInitialPath();
+      setCurrentPath(p);
+      if (p === '/dashboard' || p === '/hub') {
+        setActiveTaskId(null);
+      } else if (p === '/tasks' || p === '/chat') {
+        setActiveTaskId('all');
+      } else if (p === '/login') {
+        if (!activeUser) setAuthView('get_started');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [activeUser]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const initial = getInitialPath();
+
+    if (!activeUser) {
+      if (authView === 'onboarding') {
+        if (window.location.pathname !== '/register') {
+          window.history.replaceState(null, '', '/register');
+        }
+      } else {
+        const target = initial === '/login' ? '/login' : '/';
+        if (window.location.pathname !== target) {
+          window.history.replaceState(null, '', target);
+        }
+      }
+    } else {
+      if (activeTaskId === null) {
+        if (window.location.pathname !== '/dashboard') {
+          window.history.replaceState(null, '', '/dashboard');
+        }
+      } else {
+        if (window.location.pathname !== '/tasks' && window.location.pathname !== '/dashboard') {
+          window.history.replaceState(null, '', '/tasks');
+        }
+      }
+    }
+  }, [activeUser, authView, activeTaskId]);
+
+  const handleGlobalSelectLanguage = useCallback((langObj) => {
+    if (!langObj?.id) return;
+    const langId = langObj.id;
+    setSelectedLangId(langId);
+    localStorage.setItem('voiceok_preferred_lang', langId);
+
+    const voiceCode = langObj.voiceCode || 'hi-IN';
+    const nextSettings = {
+      ...settings,
+      uiLang: langId,
+      lang: voiceCode,
+    };
+    setSettings(nextSettings);
+    if (userId) {
+      saveSettings(nextSettings, userId);
+    }
+
+    const acks = {
+      hi: 'आपने हिन्दी भाषा चुनी है।',
+      hinglish: 'Aapne Hinglish bhasha chuni hai.',
+      te: 'మీరు తెలుగు భాషను ఎంచుకున్నారు.',
+      tenglish: 'Telugu language select chesaru.',
+      ta: 'நீங்கள் தமிழ் மொழியைத் தேர்ந்தெடுத்துள்ளீர்கள்.',
+      tanglish: 'Tamil language select pannitinga.',
+      kn: 'ನೀವು ಕನ್ನಡ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿದ್ದೀರಿ.',
+      kanglish: 'Kannada language select madiddiri.',
+      mr: 'तुम्ही मराठी भाषा निवडली आहे.',
+      en: 'Language set to Indian English.',
+    };
+    speak(acks[langId] || `Selected ${langObj.label}`, voiceCode);
+  }, [settings, userId, speak]);
 
   // Spoken onboarding/welcome: clearly announce the Big Voice Button on load/login
   const welcomedRef = useRef(false);
@@ -936,6 +1028,8 @@ export default function App() {
     return (
       <>
         <GetStarted
+          initialShowLogin={currentPath === '/login'}
+          onLanguageChange={handleGlobalSelectLanguage}
           onRegister={(langId) => {
             if (langId) setSelectedLangId(langId);
             setAuthView('onboarding');
@@ -974,6 +1068,8 @@ export default function App() {
       <div className="tasks-hub-screen" style={{ minHeight: '100vh', background: 'var(--bg-canvas)' }}>
         <TasksHub
           userName={activeUser.name || 'User'}
+          currentLang={settings.uiLang || selectedLangId}
+          onSelectLanguage={handleGlobalSelectLanguage}
           onSelectTask={(taskId, initialPrompt) => {
             setActiveTaskId(taskId);
             if (initialPrompt) {
@@ -1188,6 +1284,12 @@ export default function App() {
 
       {/* Main Chat Interface for the Selected Task */}
       <div className="chat-main">
+        {/* Preferred Language Bar across Top of Chat Workspace */}
+        <LanguageSelector
+          currentLang={settings.uiLang || selectedLangId}
+          onSelectLanguage={handleGlobalSelectLanguage}
+        />
+
         <BrowserNotice />
         {error === 'denied' && (
           <div className="banner banner-error">Mic permission denied. Use Chat Mode below.</div>

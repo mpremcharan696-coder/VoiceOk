@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Compass,
 } from 'lucide-react';
+import LanguageSelector from './LanguageSelector';
 
 export const TASK_DEFINITIONS = [
   {
@@ -138,6 +139,8 @@ export const TASK_DEFINITIONS = [
 
 export default function TasksHub({
   userName = 'User',
+  currentLang = 'en',
+  onSelectLanguage,
   onSelectTask,
   onOpenSettings,
   onLogout,
@@ -150,12 +153,28 @@ export default function TasksHub({
   taskMessageCounts = {},
 }) {
   const capName = wakeWord.charAt(0).toUpperCase() + wakeWord.slice(1);
+
+  const GREETINGS = {
+    hi: `नमस्ते, ${userName}! आज आप क्या करना चाहेंगे?`,
+    hinglish: `Namaste, ${userName}! Aaj aap kya karna chahenge?`,
+    te: `నమస్కారం, ${userName}! ఈరోజు మీరు ఏమి చేయాలనుకుంటున్నారు?`,
+    tenglish: `Namaskaram, ${userName}! Eeroju meeru em cheddam anukuntunnaru?`,
+    ta: `வணக்கம், ${userName}! இன்று நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?`,
+    tanglish: `Vanakkam, ${userName}! Innaiku enna pannanum?`,
+    kn: `ನಮಸ್ಕಾರ, ${userName}! ಇಂದು ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?`,
+    kanglish: `Namaskara, ${userName}! Eedina neevu enu madabeku?`,
+    mr: `नमस्कार, ${userName}! आज तुम्हाला काय करायचे आहे?`,
+    en: `Namaste, ${userName}! What would you like to do?`,
+  };
+  const greetingText = GREETINGS[currentLang] || GREETINGS.en;
   return (
-    <div className="tasks-hub-container" style={{
-      maxWidth: 1140,
-      margin: '0 auto',
-      padding: '32px 24px 60px 24px',
-    }}>
+    <>
+      <LanguageSelector currentLang={currentLang} onSelectLanguage={onSelectLanguage} />
+      <div className="tasks-hub-container" style={{
+        maxWidth: 1140,
+        margin: '0 auto',
+        padding: '24px 24px 60px 24px',
+      }}>
       {/* Header bar */}
       <div style={{
         display: 'flex',
@@ -191,7 +210,7 @@ export default function TasksHub({
             margin: 0,
             lineHeight: 1.25,
           }}>
-            Namaste, {userName}! What would you like to do?
+            {greetingText}
           </h1>
           <p style={{ margin: '6px 0 0 0', color: 'var(--text-muted)', fontSize: '0.95rem' }}>
             Choose a task category below, or simply say <strong>"{capName}"</strong> out loud anytime.
@@ -416,5 +435,6 @@ export default function TasksHub({
         })}
       </div>
     </div>
+    </>
   );
 }
