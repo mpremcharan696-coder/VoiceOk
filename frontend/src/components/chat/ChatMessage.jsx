@@ -14,7 +14,9 @@ export default function ChatMessage({ message, wakeWord = 'voiceOK' }) {
   const isUser = message.role === 'user';
   const authorName = isUser
     ? 'You'
-    : (wakeWord && wakeWord.toLowerCase() !== 'dost' ? wakeWord : 'voiceOK');
+    : (wakeWord && wakeWord.toLowerCase() !== 'dost'
+        ? (wakeWord.toLowerCase() === 'voiceok' ? 'voiceOK' : wakeWord)
+        : 'voiceOK');
 
   const handleCopy = () => {
     if (!message.text) return;

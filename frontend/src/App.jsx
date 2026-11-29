@@ -1043,7 +1043,9 @@ export default function App() {
         <div className="sidebar-header">
           <h2>
             <Radio size={20} color="var(--accent-primary)" />
-            {settings.wakeWord && settings.wakeWord.toLowerCase() !== 'dost' ? settings.wakeWord : 'voiceOK'}
+            {settings.wakeWord && settings.wakeWord.toLowerCase() !== 'dost'
+              ? (settings.wakeWord.toLowerCase() === 'voiceok' ? 'voiceOK' : settings.wakeWord)
+              : 'voiceOK'}
           </h2>
           <button
             type="button"
