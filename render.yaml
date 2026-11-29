@@ -45,7 +45,4 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_BACKEND_URL
-        fromService:
-          type: web
-          name: voiceok-backend
-          property: host
+        value: https://voiceok-backend.onrender.com

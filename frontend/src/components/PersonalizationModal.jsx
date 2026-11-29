@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Settings, X, Users, Trash2, Save, FileText, Compass } from 'lucide-react';
 import { parseContactsText } from '../lib/memoryStore';
 import { getUiStrings } from '../lib/uiTranslations';
+import { getBackendUrl } from '../hooks/useBackend';
 
 export default function PersonalizationModal({
   settings,
@@ -19,9 +20,11 @@ export default function PersonalizationModal({
   );
   const [lang, setLang] = useState(settings.lang || 'hi-IN');
   const [uiLang, setUiLang] = useState(settings.uiLang || 'hinglish');
-  const [backendUrl, setBackendUrl] = useState(
-    () => localStorage.getItem('voiceok_backend_url') || import.meta.env.VITE_BACKEND_URL || ''
-  );
+  const [backendUrl, setBackendUrl] = useState(() => {
+    const saved = localStorage.getItem('voiceok_backend_url');
+    if (saved && saved.trim() && saved.trim() !== 'voiceok-backend') return saved.trim();
+    return getBackendUrl();
+  });
   const fileRef = useRef(null);
   const ui = getUiStrings(uiLang).modal;
 
@@ -43,8 +46,10 @@ export default function PersonalizationModal({
 
   const handleSave = (e) => {
     e.preventDefault();
-    if (backendUrl.trim()) {
-      localStorage.setItem('voiceok_backend_url', backendUrl.trim());
+    const cleanUrl = backendUrl.trim();
+    if (cleanUrl && cleanUrl !== 'voiceok-backend') {
+      const formatted = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : `https://${cleanUrl}`;
+      localStorage.setItem('voiceok_backend_url', formatted);
     } else {
       localStorage.removeItem('voiceok_backend_url');
     }
