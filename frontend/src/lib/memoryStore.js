@@ -1,4 +1,7 @@
 const keyFor = (base, userId) => (userId ? `${base}_${userId}` : base);
+const getItemWithFallback = (base, legacyBase, userId) => {
+  return localStorage.getItem(keyFor(base, userId)) || localStorage.getItem(keyFor(legacyBase, userId)) || '';
+};
 
 export const DEFAULT_SETTINGS = {
   wakeWord: 'voiceok',
@@ -8,7 +11,8 @@ export const DEFAULT_SETTINGS = {
 
 export function loadSettings(userId) {
   try {
-    const loaded = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(keyFor('jarvis_personalization', userId)) || '{}') };
+    const raw = getItemWithFallback('voiceok_personalization', 'jarvis_personalization', userId);
+    const loaded = { ...DEFAULT_SETTINGS, ...JSON.parse(raw || '{}') };
     if (!loaded.wakeWord || loaded.wakeWord.toLowerCase() === 'dost') {
       loaded.wakeWord = 'voiceok';
     }
@@ -19,15 +23,16 @@ export function loadSettings(userId) {
 }
 
 export function saveSettings(settings, userId) {
-  localStorage.setItem(keyFor('jarvis_personalization', userId), JSON.stringify(settings));
+  localStorage.setItem(keyFor('voiceok_personalization', userId), JSON.stringify(settings));
 }
 
 export const VALID_TASK_IDS = ['shopping', 'grocery', 'movie', 'upi', 'youtube', 'whatsapp', 'general'];
 
 export function loadHistory(userId) {
   try {
-    const raw = JSON.parse(localStorage.getItem(keyFor('jarvis_chat_history', userId)) || '[]');
-    return raw.map((m) => {
+    const raw = getItemWithFallback('voiceok_chat_history', 'jarvis_chat_history', userId);
+    const parsed = JSON.parse(raw || '[]');
+    return parsed.map((m) => {
       let tid = m.taskId;
       if (!tid || !VALID_TASK_IDS.includes(tid)) {
         tid = VALID_TASK_IDS.includes(m.intent) ? m.intent : 'general';
@@ -40,27 +45,28 @@ export function loadHistory(userId) {
 }
 
 export function saveHistory(messages, userId) {
-  localStorage.setItem(keyFor('jarvis_chat_history', userId), JSON.stringify(messages.slice(-200)));
+  localStorage.setItem(keyFor('voiceok_chat_history', userId), JSON.stringify(messages.slice(-200)));
 }
 
 export function loadMemories(userId) {
   try {
-    return JSON.parse(localStorage.getItem(keyFor('jarvis_memories', userId)) || '[]');
+    const raw = getItemWithFallback('voiceok_memories', 'jarvis_memories', userId);
+    return JSON.parse(raw || '[]');
   } catch {
     return [];
   }
 }
 
 export function saveMemories(memories, userId) {
-  localStorage.setItem(keyFor('jarvis_memories', userId), JSON.stringify(memories));
+  localStorage.setItem(keyFor('voiceok_memories', userId), JSON.stringify(memories));
 }
 
 export function loadMemorySummary(userId) {
-  return localStorage.getItem(keyFor('jarvis_memory_summary', userId)) || '';
+  return getItemWithFallback('voiceok_memory_summary', 'jarvis_memory_summary', userId);
 }
 
 export function saveMemorySummary(summary, userId) {
-  localStorage.setItem(keyFor('jarvis_memory_summary', userId), summary || '');
+  localStorage.setItem(keyFor('voiceok_memory_summary', userId), summary || '');
 }
 
 export function findMemoryPhone(name, memories) {

@@ -30,11 +30,11 @@ from rate_limit import limiter
 
 MAX_BODY_BYTES = 32768  # 32 KB cap for text endpoints (images get 5 MB); history is trimmed separately
 
-app = FastAPI(title="Jarvis Backend", version="0.1.0")
+app = FastAPI(title="voiceOK Backend", version="0.1.0")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-raw_origins = os.getenv("CORS_ORIGIN", "http://localhost:3000")
+raw_origins = os.getenv("CORS_ORIGIN", "http://localhost:3000,*")
 allow_origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
 
 app.add_middleware(
@@ -42,7 +42,7 @@ app.add_middleware(
     allow_origins=allow_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["*"],
 )
 
 _cache = TTLCache(ttl_seconds=60)
@@ -109,7 +109,7 @@ class AskImageRequest(BaseModel):
 @app.get("/")
 def root():
     return {
-        "service": "Jarvis Backend",
+        "service": "voiceOK Backend",
         "status": "ok",
         "endpoints": ["/health", "/understand", "/ask", "/docs"],
     }
@@ -319,4 +319,11 @@ def upload_media_endpoint(request: Request, payload: UploadMediaRequest):
         "media_url": media_url,
         "whatsapp_url": wa_url,
     }
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.getenv("PORT", 8000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)
+
 

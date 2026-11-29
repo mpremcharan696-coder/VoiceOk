@@ -1,4 +1,4 @@
-// Demo contacts for Jarvis prototype (not real accounts)
+// Demo contacts for voiceOK prototype (not real accounts)
 export const MOCK_CONTACTS = [
   { id: '1', name: 'Ramesh', phone: '9876543210', upi: 'ramesh@upi', label: 'Demo' },
   { id: '2', name: 'Rakesh', phone: '9876543211', upi: 'rakesh@upi', label: 'Demo' },

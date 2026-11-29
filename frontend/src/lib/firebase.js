@@ -12,27 +12,42 @@ import {
 } from 'firebase/auth';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAzYOO3dMVffp7SCc1RIztCym6Ln3SB9Wk",
-  authDomain: "voiceok.firebaseapp.com",
-  projectId: "voiceok",
-  storageBucket: "voiceok.firebasestorage.app",
-  messagingSenderId: "267709372044",
-  appId: "1:267709372044:web:76d61400f06d67c0e74da9",
-  measurementId: "G-PJHL7G9G1H"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'voiceok.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'voiceok',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'voiceok.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
 };
 
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
+let app = null;
+export let auth = null;
+export let googleProvider = null;
 
-googleProvider.setCustomParameters({
-  prompt: 'select_account',
-});
+if (firebaseConfig.apiKey) {
+  try {
+    app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
+    auth = getAuth(app);
+    googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({
+      prompt: 'select_account',
+    });
+  } catch (err) {
+    console.warn('Firebase initialization skipped:', err);
+  }
+}
 
 /**
  * Sign in with Google Popup
  */
 export async function loginWithGoogle() {
+  if (!auth || !googleProvider) {
+    return {
+      success: false,
+      error: 'Google Sign-In is not configured. Please use 1-Tap Biometric Passkey / Phone Lock to sign in.',
+    };
+  }
   try {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
@@ -49,7 +64,6 @@ export async function loginWithGoogle() {
     };
   } catch (error) {
     console.warn('Firebase Google Auth error:', error);
-    // Provide clean fallback if popup was blocked or domain not yet authorized in Firebase Console
     return {
       success: false,
       error: error.message || 'Google sign-in failed',
@@ -62,6 +76,12 @@ export async function loginWithGoogle() {
  * Sign in with Email and Password
  */
 export async function loginWithEmailPassword(email, password) {
+  if (!auth) {
+    return {
+      success: false,
+      error: 'Email sign-in is not configured. Please use 1-Tap Biometric Passkey / Phone Lock to sign in.',
+    };
+  }
   try {
     const cred = await signInWithEmailAndPassword(auth, email, password);
     const user = cred.user;
@@ -88,6 +108,12 @@ export async function loginWithEmailPassword(email, password) {
  * Register / Create Account with Email and Password
  */
 export async function registerWithEmailPassword(email, password, displayName = '') {
+  if (!auth) {
+    return {
+      success: false,
+      error: 'Email registration is not configured. Please use 1-Tap Biometric Passkey / Phone Lock to sign in.',
+    };
+  }
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const user = cred.user;
@@ -114,6 +140,12 @@ export async function registerWithEmailPassword(email, password, displayName = '
  * Send Passwordless Email Sign-In Link
  */
 export async function sendPasswordlessEmail(email) {
+  if (!auth) {
+    return {
+      success: false,
+      error: 'Passwordless email is not configured. Please use 1-Tap Biometric Passkey / Phone Lock.',
+    };
+  }
   const actionCodeSettings = {
     url: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
     handleCodeInApp: true,
@@ -137,7 +169,7 @@ export async function sendPasswordlessEmail(email) {
  * Complete Passwordless Sign-In if returning from link
  */
 export async function completePasswordlessSignIn() {
-  if (typeof window === 'undefined') return null;
+  if (!auth || typeof window === 'undefined') return null;
   if (isSignInWithEmailLink(auth, window.location.href)) {
     let email = window.localStorage.getItem('voiceok_email_for_signin');
     if (!email) {

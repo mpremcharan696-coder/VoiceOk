@@ -1,9 +1,9 @@
-const USERS_KEY = 'jarvis_users';
-const ACTIVE_KEY = 'jarvis_active_user';
+const USERS_KEY = 'voiceok_users';
+const ACTIVE_KEY = 'voiceok_active_user';
 
 export function loadUsers() {
   try {
-    return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    return JSON.parse(localStorage.getItem(USERS_KEY) || localStorage.getItem('jarvis_users') || '[]');
   } catch {
     return [];
   }
@@ -15,7 +15,7 @@ export function saveUsers(users) {
 
 export function getActiveUser() {
   try {
-    const id = localStorage.getItem(ACTIVE_KEY);
+    const id = localStorage.getItem(ACTIVE_KEY) || localStorage.getItem('jarvis_active_user');
     const users = loadUsers();
     if (id) {
       const found = users.find((u) => u.id === id);

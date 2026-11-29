@@ -1021,7 +1021,7 @@ export default function App() {
     : messages.filter((m) => m.taskId === activeTaskId);
 
   return (
-    <div className="chatgpt-shell">
+    <div className="voiceok-app-shell">
       {/* Hidden File Input for Image Attachment */}
       <input
         ref={fileInputRef}
