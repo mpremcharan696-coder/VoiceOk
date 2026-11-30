@@ -167,9 +167,11 @@ def parse_intent(
             style_desc = LANGUAGE_STYLE_MAP.get(ui_lang, "the user's language and script")
             sys_reply = (
                 _REPLY_PROMPT.format(assistant_name=assistant_name) +
-                f"\nUser configured preferred response language & script: {style_desc}. "
+                f"\nCRITICAL REQUIREMENT: User configured preferred response language & script: {style_desc}. "
+                f"You MUST generate your ENTIRE reply in {style_desc}. "
                 "If the user asks in Roman script (e.g. English-Telugu/Tenglish, Hinglish, Tanglish, Kanglish), reply in that Romanized script! "
                 "If the user asks in native Indic script (తెలుగు, தமிழ், ಕನ್ನಡ, हिन्दी), reply in that native script! "
+                "Never reply in Hindi if the user selected Telugu, Tamil, Kannada, Marathi, or English. "
                 "If the user requests a language switch (e.g. 'telugu lo chepu', 'english lo chepu', 'hindi mein bolo'), switch immediately to that language."
             )
 

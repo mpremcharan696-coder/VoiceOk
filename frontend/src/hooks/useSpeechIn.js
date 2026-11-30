@@ -210,6 +210,7 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
         restartTimerRef.current = setTimeout(() => {
           if (shouldListenRef.current && alwaysListen) {
             try {
+              rec.lang = langRef.current || 'hi-IN';
               rec.start();
               isRunningRef.current = true;
             } catch {
@@ -249,6 +250,22 @@ export function useSpeechIn({ lang = 'hi-IN', onResult, onSilence, alwaysListen 
       }
     }
   }, [SpeechRecognition, alwaysListen]);
+
+  useEffect(() => {
+    const prevLang = langRef.current;
+    langRef.current = lang;
+    if (recognitionRef.current && prevLang !== lang) {
+      try {
+        recognitionRef.current.lang = lang || 'hi-IN';
+      } catch {}
+      // If recognition is actively running, abort cleanly so onend restarts with the new language
+      if (isRunningRef.current && !latestTranscriptRef.current) {
+        try {
+          recognitionRef.current.abort();
+        } catch {}
+      }
+    }
+  }, [lang]);
 
   // Handle alwaysListen lifecycle changes cleanly
   useEffect(() => {

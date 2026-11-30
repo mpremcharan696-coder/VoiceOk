@@ -87,6 +87,10 @@ export default function App() {
     return 'all';
   });
   const [settings, setSettings] = useState(() => loadSettings(userId));
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
   const [messages, setMessages] = useState(() => loadHistory(userId));
   const [memories, setMemories] = useState(() => loadMemories(userId));
   const [memorySummary, setMemorySummary] = useState(() => loadMemorySummary(userId));
@@ -144,37 +148,6 @@ export default function App() {
     }
   }, [activeUser, authView, activeTaskId]);
 
-  const handleGlobalSelectLanguage = useCallback((langObj) => {
-    if (!langObj?.id) return;
-    const langId = langObj.id;
-    setSelectedLangId(langId);
-    localStorage.setItem('voiceok_preferred_lang', langId);
-
-    const voiceCode = langObj.voiceCode || 'hi-IN';
-    const nextSettings = {
-      ...settings,
-      uiLang: langId,
-      lang: voiceCode,
-    };
-    setSettings(nextSettings);
-    if (userId) {
-      saveSettings(nextSettings, userId);
-    }
-
-    const acks = {
-      hi: 'आपने हिन्दी भाषा चुनी है।',
-      hinglish: 'Aapne Hinglish bhasha chuni hai.',
-      te: 'మీరు తెలుగు భాషను ఎంచుకున్నారు.',
-      tenglish: 'Telugu language select chesaru.',
-      ta: 'நீங்கள் தமிழ் மொழியைத் தேர்ந்தெடுத்துள்ளீர்கள்.',
-      tanglish: 'Tamil language select pannitinga.',
-      kn: 'ನೀವು ಕನ್ನಡ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿದ್ದೀರಿ.',
-      kanglish: 'Kannada language select madiddiri.',
-      mr: 'तुम्ही मराठी भाषा निवडली आहे.',
-      en: 'Language set to Indian English.',
-    };
-    speak(acks[langId] || `Selected ${langObj.label}`, voiceCode);
-  }, [settings, userId, speak]);
 
   // Spoken onboarding/welcome: clearly announce the Big Voice Button on load/login
   const welcomedRef = useRef(false);
@@ -327,8 +300,43 @@ export default function App() {
       ...extra,
     });
     lastSpokenReplyRef.current = text;
-    speak(text, settings.lang);
+    speak(text, settingsRef.current?.lang || settings.lang);
   }, [addMessage, speak, settings.lang, activeTaskId]);
+
+  const handleGlobalSelectLanguage = useCallback((langObj) => {
+    if (!langObj?.id) return;
+    const langId = langObj.id;
+    setSelectedLangId(langId);
+    localStorage.setItem('voiceok_preferred_lang', langId);
+
+    const voiceCode = langObj.voiceCode || 'hi-IN';
+    const nextSettings = {
+      ...(settingsRef.current || settings),
+      uiLang: langId,
+      lang: voiceCode,
+    };
+    settingsRef.current = nextSettings;
+    setSettings(nextSettings);
+    if (userId) {
+      saveSettings(nextSettings, userId);
+    }
+
+    const acks = {
+      hi: 'आपने हिन्दी भाषा चुनी है।',
+      hinglish: 'Aapne Hinglish bhasha chuni hai.',
+      te: 'మీరు తెలుగు భాషను ఎంచుకున్నారు.',
+      tenglish: 'Telugu language select chesaru.',
+      ta: 'நீங்கள் தமிழ் மொழியைத் தேர்ந்தெடுத்துள்ளீர்கள்.',
+      tanglish: 'Tamil language select pannitinga.',
+      kn: 'ನೀವು ಕನ್ನಡ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿದ್ದೀರಿ.',
+      kanglish: 'Kannada language select madiddiri.',
+      mr: 'तुम्ही मराठी भाषा निवडली आहे.',
+      en: 'Language set to Indian English.',
+    };
+    const ackText = acks[langId] || `Selected ${langObj.label}`;
+    speak(ackText, voiceCode);
+    addMessage('assistant', ackText, { taskId: activeTaskId || 'general' });
+  }, [settings, userId, speak, addMessage, activeTaskId]);
 
   const handleStop = useCallback(() => {
     if (abortControllerRef.current) {
@@ -391,6 +399,7 @@ export default function App() {
       reply(safety.message, { taskId });
       return;
     }
+    const currentUiLang = settingsRef.current?.uiLang || settings.uiLang || 'hinglish';
     const mem = findMemoryPhone(contact.name, memories);
     const mock = MOCK_CONTACTS.find((c) => c.name.toLowerCase() === (contact.name || '').toLowerCase());
     const phone = mem?.phone || contact.phone || mock?.phone;
@@ -398,14 +407,14 @@ export default function App() {
 
     if (!phone && !upi) {
       setAwaitingPhoneFor({ contact, amount });
-      reply(getAssistantReply('contactPhoneMissing', settings.uiLang, { name: contact.name }), { taskId });
+      reply(getAssistantReply('contactPhoneMissing', currentUiLang, { name: contact.name }), { taskId });
       return;
     }
     const enrichedContact = { ...contact, phone: phone || '', upi };
     if (safety.level === 'warn') {
       reply(safety.message, { taskId });
     } else {
-      reply(getAssistantReply('confirmPayment', settings.uiLang, { name: enrichedContact.name, phoneOrUpi: formatPhoneDigits(phone || upi), amount }), { taskId });
+      reply(getAssistantReply('confirmPayment', currentUiLang, { name: enrichedContact.name, phoneOrUpi: formatPhoneDigits(phone || upi), amount }), { taskId });
     }
     setPendingUpi({ contact: enrichedContact, amount, warning: safety.message });
   }, [memories, reply, settings.uiLang]);
@@ -414,6 +423,10 @@ export default function App() {
     const text = (rawText || '').trim();
     if (!text && !attachedImage) return;
     activateAwakeWindow(12000);
+
+    const currentUiLang = settingsRef.current?.uiLang || settings.uiLang || 'hinglish';
+    const currentLang = settingsRef.current?.lang || settings.lang || 'hi-IN';
+    const currentWakeWord = settingsRef.current?.wakeWord || settings.wakeWord;
 
     if (attachedImage) {
       const img = attachedImage;
@@ -444,8 +457,8 @@ export default function App() {
             body: JSON.stringify({
               image_base64: img,
               question: trimmedText || 'Is photo mein kya hai?',
-              lang: settings.lang,
-              assistant_name: (settings.wakeWord && settings.wakeWord.toLowerCase() !== 'dost') ? settings.wakeWord : 'voiceOK',
+              lang: currentLang,
+              assistant_name: (currentWakeWord && currentWakeWord.toLowerCase() !== 'dost') ? currentWakeWord : 'voiceOK',
             }),
           });
           const data = await r.json();
@@ -475,7 +488,7 @@ export default function App() {
 
         // 3. Guidance Redirect instruction: "Click on this — you will go here, then I will guide you"
         let replyText = '';
-        const guidance = getGuidanceRedirectText('WhatsApp', settings.uiLang);
+        const guidance = getGuidanceRedirectText('WhatsApp', currentUiLang);
 
         if (isSendShare) {
           // Identify recipient if mentioned (e.g. "electricity wale", "mummy", "Ramesh")
@@ -484,12 +497,12 @@ export default function App() {
           if (matchKo && matchKo[1]) {
             recipient = matchKo[1];
           }
-          replyText = `${getAssistantReply('photoShareReady', settings.uiLang, { recipient })} ${guidance}`;
+          replyText = `${getAssistantReply('photoShareReady', currentUiLang, { recipient })} ${guidance}`;
         } else if (isExplicitAnalysis) {
           replyText = answer;
         } else {
           // User uploaded a photo without specific text
-          replyText = `${getAssistantReply('photoReady', settings.uiLang)} ${guidance}`;
+          replyText = `${getAssistantReply('photoReady', currentUiLang)} ${guidance}`;
         }
 
         reply(replyText, {
@@ -505,7 +518,7 @@ export default function App() {
         });
       } catch (err) {
         if (err.name !== 'AbortError') {
-          reply(getAssistantReply('photoProcessError', settings.uiLang));
+          reply(getAssistantReply('photoProcessError', currentUiLang));
         }
       } finally {
         setProcessing(false);
@@ -514,14 +527,14 @@ export default function App() {
       return;
     }
 
-    const effectiveWake = (settings.wakeWord && settings.wakeWord.toLowerCase() !== 'dost') ? settings.wakeWord : 'voiceok';
+    const effectiveWake = (currentWakeWord && currentWakeWord.toLowerCase() !== 'dost') ? currentWakeWord : 'voiceok';
     const wake = effectiveWake.toLowerCase();
     if (text.toLowerCase().includes(wake) && mode !== 'voice') {
       setMode('voice');
       const wid = Date.now() + Math.random();
       const tid = activeTaskId || 'general';
       addMessage('user', text, { id: wid, taskId: tid });
-      reply(getAssistantReply('wakeGreeting', settings.uiLang, { name: effectiveWake }), { taskId: tid });
+      reply(getAssistantReply('wakeGreeting', currentUiLang, { name: effectiveWake }), { taskId: tid });
       return;
     }
 
@@ -532,10 +545,10 @@ export default function App() {
     // Handle explicit user request to repeat the previous assistant reply once
     if (/\b(repeat|repeat again|dobara bolo|phir se bolo|phirse bolo|ek baar phir|malli cheppu|thirumba sollu|innomme heli|puna sanga)\b/i.test(text.trim())) {
       if (lastSpokenReplyRef.current) {
-        speak(lastSpokenReplyRef.current, settings.lang);
+        speak(lastSpokenReplyRef.current, currentLang);
         addMessage('assistant', `(Repeat): ${lastSpokenReplyRef.current}`, { taskId: initialTaskId });
       } else {
-        reply(getAssistantReply('repeatPrompt', settings.uiLang), { taskId: initialTaskId });
+        reply(getAssistantReply('repeatPrompt', currentUiLang), { taskId: initialTaskId });
       }
       return;
     }
@@ -545,7 +558,7 @@ export default function App() {
       const lower = text.toLowerCase();
       if (/\b(nahi|na|ruko|cancel)\b/.test(lower)) {
         setPickerContacts(null);
-        reply(getAssistantReply('paymentCancelled', settings.uiLang), { taskId: 'upi' });
+        reply(getAssistantReply('paymentCancelled', currentUiLang), { taskId: 'upi' });
         return;
       }
       const matched = pickerContacts.list.find(
@@ -557,7 +570,7 @@ export default function App() {
         handleUpiFlow(matched, amt, 'upi');
         return;
       }
-      reply(getAssistantReply('selectValidContactOrCancel', settings.uiLang), { taskId: 'upi' });
+      reply(getAssistantReply('selectValidContactOrCancel', currentUiLang), { taskId: 'upi' });
       return;
     }
 
@@ -570,11 +583,11 @@ export default function App() {
         const enriched = { ...awaitingPhoneFor.contact, phone: extracted.phone, upi: `${extracted.phone}@upi` };
         const amt = awaitingPhoneFor.amount;
         setAwaitingPhoneFor(null);
-        reply(getAssistantReply('phoneSavedNowPay', settings.uiLang, { label, phone: formatPhoneDigits(extracted.phone), amount: amt }), { taskId: 'upi' });
+        reply(getAssistantReply('phoneSavedNowPay', currentUiLang, { label, phone: formatPhoneDigits(extracted.phone), amount: amt }), { taskId: 'upi' });
         setPendingUpi({ contact: enriched, amount: amt, warning: '' });
         return;
       }
-      reply(getAssistantReply('enterValidPhone', settings.uiLang), { taskId: 'upi' });
+      reply(getAssistantReply('enterValidPhone', currentUiLang), { taskId: 'upi' });
       return;
     }
 
@@ -582,7 +595,7 @@ export default function App() {
     const memExtract = extractPhoneMemory(text);
     if (memExtract?.phone && memExtract?.label) {
       upsertMemory(memExtract.label, memExtract.phone);
-      reply(getAssistantReply('phoneSaved', settings.uiLang, { label: memExtract.label, phone: formatPhoneDigits(memExtract.phone) }), { taskId: initialTaskId });
+      reply(getAssistantReply('phoneSaved', currentUiLang, { label: memExtract.label, phone: formatPhoneDigits(memExtract.phone) }), { taskId: initialTaskId });
       return;
     }
 
@@ -593,13 +606,13 @@ export default function App() {
         const upiData = { contact: pendingUpi.contact, amount: pendingUpi.amount };
         setReadyUpi(upiData);
         setPendingUpi(null);
-        const guidance = getGuidanceRedirectText('UPI App', settings.uiLang);
-        reply(`${getAssistantReply('paymentReady', settings.uiLang)} ${guidance}`, { upi: upiData, taskId: 'upi' });
+        const guidance = getGuidanceRedirectText('UPI App', currentUiLang);
+        reply(`${getAssistantReply('paymentReady', currentUiLang)} ${guidance}`, { upi: upiData, taskId: 'upi' });
         return;
       }
       if (/\b(nahi|na|ruko|cancel)\b/.test(lower)) {
         setPendingUpi(null);
-        reply(getAssistantReply('paymentCancelled', settings.uiLang), { taskId: 'upi' });
+        reply(getAssistantReply('paymentCancelled', currentUiLang), { taskId: 'upi' });
         return;
       }
     }
@@ -610,11 +623,11 @@ export default function App() {
       ? messages.filter((m) => m.taskId === activeTaskId).slice(-8)
       : messages.slice(-8);
 
-    const res = await understand(text, settings.lang, {
+    const res = await understand(text, currentLang, {
       history: contextualHistory,
       memorySummary,
-      assistantName: (settings.wakeWord && settings.wakeWord.toLowerCase() !== 'dost') ? settings.wakeWord : 'voiceOK',
-      uiLang: settings.uiLang || 'hinglish',
+      assistantName: (currentWakeWord && currentWakeWord.toLowerCase() !== 'dost') ? currentWakeWord : 'voiceOK',
+      uiLang: currentUiLang,
     });
     setProcessing(false);
     setLastIntent(res);
@@ -624,7 +637,7 @@ export default function App() {
 
     if (!res || res.confidence < 0.6 || res.intent === 'unknown') {
       setFailCount((c) => c + 1);
-      reply(getAssistantReply('notUnderstood', settings.uiLang), { taskId: initialTaskId });
+      reply(getAssistantReply('notUnderstood', currentUiLang), { taskId: initialTaskId });
       return;
     }
 
@@ -659,13 +672,13 @@ export default function App() {
       const memMatches = res.contact ? findMemoryContacts(res.contact, memories) : [];
       if (memMatches.length > 1) {
         const mapped = memMatches.map((m) => ({ id: m.id, name: m.label, phone: m.phone, upi: `${m.phone}@upi` }));
-        reply(getAssistantReply('chooseContact', settings.uiLang, { n1: mapped[0].name, n2: mapped[1].name }), { intent: 'upi', taskId: targetTaskId });
+        reply(getAssistantReply('chooseContact', currentUiLang, { n1: mapped[0].name, n2: mapped[1].name }), { intent: 'upi', taskId: targetTaskId });
         setPickerContacts({ list: mapped, amount: res.amount });
         return;
       }
       const matches = res.contacts?.length ? res.contacts : findContacts(text);
       if (matches.length > 1) {
-        reply(getAssistantReply('chooseContact', settings.uiLang, { n1: matches[0].name, n2: matches[1].name }), { intent: 'upi', taskId: targetTaskId });
+        reply(getAssistantReply('chooseContact', currentUiLang, { n1: matches[0].name, n2: matches[1].name }), { intent: 'upi', taskId: targetTaskId });
         setPickerContacts({ list: matches, amount: res.amount });
         return;
       }
@@ -677,14 +690,14 @@ export default function App() {
       const mock = MOCK_CONTACTS.find((c) => c.name.toLowerCase() === contactName.toLowerCase());
       const phone = mem?.phone || mock?.phone;
       if (!phone) {
-        reply(getAssistantReply('contactPhoneMissing', settings.uiLang, { name: contactName }), { intent: 'whatsapp', taskId: targetTaskId });
+        reply(getAssistantReply('contactPhoneMissing', currentUiLang, { name: contactName }), { intent: 'whatsapp', taskId: targetTaskId });
         return;
       }
       const url = `https://wa.me/91${phone}?text=${encodeURIComponent(res.query || text)}`;
       const link = { label: `WhatsApp ${mem?.label || contactName}`, url, destination: 'WhatsApp' };
       setActionLink(link);
-      const guidance = getGuidanceRedirectText('WhatsApp', settings.uiLang);
-      const defaultWaReply = getAssistantReply('whatsappReady', settings.uiLang, { name: mem?.label || contactName, phone: formatPhoneDigits(phone) });
+      const guidance = getGuidanceRedirectText('WhatsApp', currentUiLang);
+      const defaultWaReply = getAssistantReply('whatsappReady', currentUiLang, { name: mem?.label || contactName, phone: formatPhoneDigits(phone) });
       reply(res.reply ? `${res.reply} ${guidance}` : `${defaultWaReply} ${guidance}`, {
         link,
         copilot: { taskType: 'whatsapp', targetUrl: url, targetLabel: `Open WhatsApp Chat →` },
@@ -700,8 +713,8 @@ export default function App() {
       const dest = isMusic ? 'YouTube Music' : 'YouTube';
       const link = { label: isMusic ? 'Play on YouTube Music' : 'Open YouTube', url, destination: dest };
       setActionLink(link);
-      const guidance = getGuidanceRedirectText(dest, settings.uiLang);
-      const defaultYtReply = getAssistantReply('youtubeReady', settings.uiLang, { dest });
+      const guidance = getGuidanceRedirectText(dest, currentUiLang);
+      const defaultYtReply = getAssistantReply('youtubeReady', currentUiLang, { dest });
       reply(res.reply ? `${res.reply} ${guidance}` : `${defaultYtReply} ${guidance}`, {
         link,
         copilot: { taskType: 'youtube', targetUrl: url, targetLabel: `Open ${dest} & Play →` },
@@ -709,13 +722,13 @@ export default function App() {
         taskId: targetTaskId,
       });
     } else if (res.intent === 'search') {
-      reply(res.reply || getAssistantReply('searchNoInfo', settings.uiLang), { intent: 'search', taskId: targetTaskId });
+      reply(res.reply || getAssistantReply('searchNoInfo', currentUiLang), { intent: 'search', taskId: targetTaskId });
     } else if (res.intent === 'shopping') {
       const topPlatform = res.shopping_data?.platforms?.[0];
       const targetUrl = topPlatform?.url || 'https://www.flipkart.com';
       const dest = topPlatform?.name || 'Deal Store';
-      const guidance = getGuidanceRedirectText(dest, settings.uiLang);
-      const defaultShopReply = getAssistantReply('shoppingReady', settings.uiLang);
+      const guidance = getGuidanceRedirectText(dest, currentUiLang);
+      const defaultShopReply = getAssistantReply('shoppingReady', currentUiLang);
       reply(res.reply ? `${res.reply} ${guidance}` : `${defaultShopReply} ${guidance}`, {
         shopping: res.shopping_data,
         intent: 'shopping',
@@ -727,8 +740,8 @@ export default function App() {
       const isFood = isSwiggyRestaurantFood(cleanProd);
       const targetUrl = resolveSwiggyOrderUrl(res.grocery_data?.order_url, cleanProd);
       const providerLabel = isFood ? 'Swiggy Food' : (res.grocery_data?.provider || 'Swiggy Instamart');
-      const guidance = getGuidanceRedirectText(providerLabel, settings.uiLang);
-      const defaultGrocReply = getAssistantReply('grocerySearched', settings.uiLang, { provider: providerLabel, item: cleanProd });
+      const guidance = getGuidanceRedirectText(providerLabel, currentUiLang);
+      const defaultGrocReply = getAssistantReply('grocerySearched', currentUiLang, { provider: providerLabel, item: cleanProd });
       const voiceSpeech = res.reply || defaultGrocReply;
       const displayName = cleanProd.replace(/\b\w/g, (c) => c.toUpperCase()) || (isFood ? 'Food' : 'Groceries');
 
@@ -764,8 +777,8 @@ export default function App() {
       });
     } else if (res.intent === 'movie') {
       const targetUrl = res.movie_data?.booking_url || 'https://in.bookmyshow.com';
-      const guidance = getGuidanceRedirectText('BookMyShow', settings.uiLang);
-      const defaultMovieReply = getAssistantReply('movieReady', settings.uiLang);
+      const guidance = getGuidanceRedirectText('BookMyShow', currentUiLang);
+      const defaultMovieReply = getAssistantReply('movieReady', currentUiLang);
       reply(res.reply ? `${res.reply} ${guidance}` : `${defaultMovieReply} ${guidance}`, {
         movie: res.movie_data,
         intent: 'movie',
@@ -773,9 +786,9 @@ export default function App() {
         taskId: targetTaskId,
       });
     } else if (res.intent === 'reminder') {
-      reply(getAssistantReply('medicineReminderSet', settings.uiLang), { taskId: targetTaskId });
+      reply(getAssistantReply('medicineReminderSet', currentUiLang), { taskId: targetTaskId });
       if ('wakeLock' in navigator) navigator.wakeLock.request('screen').catch(() => {});
-      setTimeout(() => reply(getAssistantReply('didYouTakeMedicine', settings.uiLang), { taskId: targetTaskId }), 10000);
+      setTimeout(() => reply(getAssistantReply('didYouTakeMedicine', currentUiLang), { taskId: targetTaskId }), 10000);
     }
   }, [
     attachedImage, settings, mode, awaitingPhoneFor, pendingUpi, understand,
@@ -1037,103 +1050,43 @@ export default function App() {
 
     // 2.9 Spoken Language Switch
     if (/\b(switch to english|english mein bolo|english lo chepu|english lo cheppu|englishil pesu|english bhasha|speak in english|english please)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'en-IN', uiLang: 'en' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'en');
-        return next;
-      });
-      speak('Language switched to Indian English.', 'en-IN');
+      handleGlobalSelectLanguage({ id: 'en', label: 'English', voiceCode: 'en-IN' });
       return;
     }
     if (/\b(switch to hindi|hindi mein bolo|hindi lo chepu|hindi bhasha|speak in hindi)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'hi-IN', uiLang: 'hi' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'hi');
-        return next;
-      });
-      speak('Ab main Hindi mein baat karunga.', 'hi-IN');
+      handleGlobalSelectLanguage({ id: 'hi', label: 'हिन्दी', voiceCode: 'hi-IN' });
       return;
     }
     if (/\b(switch to hinglish|hinglish mein bolo|hinglish bhasha)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'hi-IN', uiLang: 'hinglish' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'hinglish');
-        return next;
-      });
-      speak('Haan, ab Hinglish mein baat karenge.', 'hi-IN');
+      handleGlobalSelectLanguage({ id: 'hinglish', label: 'Hinglish', voiceCode: 'hi-IN' });
       return;
     }
     if (/\b(switch to telugu|telugu lo matladu|telugu lo chepu|telugu lo cheppu|telugu mein bolo|telugu bhasha|speak in telugu)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'te-IN', uiLang: 'te' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'te');
-        return next;
-      });
-      speak('ఇప్పుడు నేను తెలుగులో మాట్లాడతాను.', 'te-IN');
+      handleGlobalSelectLanguage({ id: 'te', label: 'తెలుగు', voiceCode: 'te-IN' });
       return;
     }
     if (/\b(switch to tenglish|tenglish lo matladu|tenglish)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'te-IN', uiLang: 'tenglish' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'tenglish');
-        return next;
-      });
-      speak('Ippudu nenu Tenglish lo matladutanu.', 'te-IN');
+      handleGlobalSelectLanguage({ id: 'tenglish', label: 'Tenglish', voiceCode: 'te-IN' });
       return;
     }
     if (/\b(switch to tamil|tamilil pesu|tamilil sollu|tamil mein bolo|tamil bhasha|speak in tamil)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'ta-IN', uiLang: 'ta' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'ta');
-        return next;
-      });
-      speak('இப்போது நான் தமிழில் பேசுவேன்.', 'ta-IN');
+      handleGlobalSelectLanguage({ id: 'ta', label: 'தமிழ்', voiceCode: 'ta-IN' });
       return;
     }
     if (/\b(switch to tanglish|tanglish-la pesu|tanglish)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'ta-IN', uiLang: 'tanglish' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'tanglish');
-        return next;
-      });
-      speak('Ippo naan Tanglish-la pesuren.', 'ta-IN');
+      handleGlobalSelectLanguage({ id: 'tanglish', label: 'Tanglish', voiceCode: 'ta-IN' });
       return;
     }
     if (/\b(switch to kannada|kannadadalli mathadi|kannada mein bolo|kannada bhasha|speak in kannada)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'kn-IN', uiLang: 'kn' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'kn');
-        return next;
-      });
-      speak('ಈಗ ನಾನು ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡುತ್ತೇನೆ.', 'kn-IN');
+      handleGlobalSelectLanguage({ id: 'kn', label: 'ಕನ್ನಡ', voiceCode: 'kn-IN' });
       return;
     }
     if (/\b(switch to kanglish|kanglish-nalli mathadi|kanglish)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'kn-IN', uiLang: 'kanglish' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'kanglish');
-        return next;
-      });
-      speak('Eega naanu Kanglish nalli mathaduthene.', 'kn-IN');
+      handleGlobalSelectLanguage({ id: 'kanglish', label: 'Kanglish', voiceCode: 'kn-IN' });
       return;
     }
     if (/\b(switch to marathi|marathit bola|marathi mein bolo|marathi bhasha|speak in marathi)\b/i.test(cmdLower)) {
-      setSettings((prev) => {
-        const next = { ...prev, lang: 'mr-IN', uiLang: 'mr' };
-        saveSettings(next, userId);
-        localStorage.setItem('voiceok_preferred_lang', 'mr');
-        return next;
-      });
-      speak('आता मी मराठीत बोलेन.', 'mr-IN');
+      handleGlobalSelectLanguage({ id: 'mr', label: 'मराठी', voiceCode: 'mr-IN' });
       return;
     }
 
@@ -1149,7 +1102,7 @@ export default function App() {
   }, [
     activeUser, authView, isAwake, mode, settings.wakeWord, settings.lang, settings.uiLang,
     speak, resetFlow, processText, activateAwakeWindow, cameraOpen, closeCamera, capturePhoto,
-    openCamera, showPersonalization, pendingUpi, attachedImage, userId, reply
+    openCamera, showPersonalization, pendingUpi, attachedImage, userId, reply, handleGlobalSelectLanguage,
   ]);
 
   const { supported, listening, transcript, error, start, stop } = useSpeechIn({

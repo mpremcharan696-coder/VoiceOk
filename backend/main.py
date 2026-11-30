@@ -173,7 +173,7 @@ def swiggy_exchange(payload: SwiggyExchangeRequest):
 @app.post("/understand")
 @limiter.limit("10/minute")
 def understand(request: Request, payload: UnderstandRequest):
-    cache_key = f"u:{payload.lang}:{payload.text.strip().lower()}"
+    cache_key = f"u:{payload.lang}:{payload.ui_lang}:{payload.text.strip().lower()}"
     cached = _cache.get(cache_key)
     if cached is not None:
         return {**cached, "cached": True}
