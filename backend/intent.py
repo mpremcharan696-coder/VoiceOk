@@ -18,7 +18,7 @@ _DECISION_PROMPT = (
     "Never guess an amount or a name. "
     "Rules for intents: "
     "- 'shopping': when user wants to buy, check prices, compare prices, or purchase products, electronics, phones, shoes, clothes, etc. (e.g. 'iPhone 15 kharidna hai', 'buy running shoes', 'laptop rate compare cheyyi'). Always set 'query' to the product name. "
-    "- 'grocery': when user wants to buy groceries, daily essentials, milk, bread, eggs, vegetables, fruits, snacks via quick commerce/Swiggy (e.g. 'doodh bread mangwa do', 'swiggy grocery', 'order milk and eggs', 'palu kura kuralu order cheyyi'). Set 'query' to the items. "
+    "- 'grocery': when user wants to buy food, restaurant dishes, groceries, daily essentials, milk, bread, eggs, vegetables, fruits, snacks via quick commerce or Swiggy (e.g. 'doodh bread mangwa do', 'swiggy grocery', 'i want to order chicken biryani', 'swiggy se pizza chahiye', 'palu kura kuralu order cheyyi'). ALWAYS set 'query' to ONLY the clean item or food dish name to search for (e.g. 'chicken biryani', 'pizza', 'milk bread'), NEVER conversational filler words like 'i want to order', 'mangwa do', 'chahiye', 'order'. Correct common food typos (e.g. 'chiken birani' -> 'chicken biryani'). "
     "- 'movie': when user wants to book movie tickets, check theater showtimes or cinema tickets (e.g. 'Pushpa 2 ticket book karo', 'movie tickets for Devara', 'cinema showtimes telugu'). Set 'query' to the movie name. "
     "- 'search': for general external web questions, latest news, weather, general information (e.g. 'eroju latest ai news chepu', 'aaj ka mausam'). For 'search', write 'query' as a clean English search query. "
     "- 'youtube': for songs, music, video playback. "

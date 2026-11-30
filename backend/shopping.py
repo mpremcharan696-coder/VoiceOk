@@ -285,39 +285,84 @@ GROCERY_TRANSLATION_MAP = {
     "chawal": "rice",
     "dal": "toor dal",
     "daal": "dal",
+    "palu": "milk",
+    "guddu": "egg",
+    "gudlu": "eggs",
+    "kura": "vegetables",
+    "kuralu": "vegetables",
+    "paal": "milk",
+    "muttai": "eggs",
+    "haalu": "milk",
+    "motte": "eggs",
+}
+
+FOOD_TYPO_MAP = {
+    "chiken": "chicken",
+    "chikken": "chicken",
+    "chickn": "chicken",
+    "birani": "biryani",
+    "biryany": "biryani",
+    "biriyani": "biryani",
+    "briyani": "biryani",
+    "piza": "pizza",
+    "burgur": "burger",
+    "chilly": "chilli",
+}
+
+SWIGGY_STOP_WORDS = {
+    "i", "want", "to", "order", "buy", "get", "need", "please", "can", "you", "me", "a", "an", "the",
+    "some", "for", "from", "and", "with", "deliver", "delivery", "search", "find", "bring", "send", "have", "in",
+    "swiggy", "instamart", "se", "aur", "mangwa", "do", "dijiye", "lao", "la", "le", "aao", "chahiye",
+    "karo", "kar", "bhej", "bhejo", "mujhe", "humko", "hume", "lena", "hai", "karna", "kripya", "par", "pe",
+    "kavali", "kavale", "cheyyi", "cheyandi", "pampinchu", "pettu", "pettandi", "naku", "ippudu",
+    "venum", "vendum", "pannu", "pannunga", "anupu", "enakku",
+    "beku", "maadi", "thanni", "kodi", "nanage",
 }
 
 def clean_swiggy_keyword(name: str) -> str:
-    """Cleans an item query into concise English grocery search keywords recognized by Swiggy Instamart."""
+    """Extracts and normalizes product/food keywords for Swiggy (e.g. 'i want to order chiken birani' -> 'chicken biryani')."""
     if not name:
         return "groceries"
     import re
-    s = re.sub(r"\b(swiggy|instamart|se|aur|and|mangwa|do|lao|chahiye|order|karo|bhej|please)\b", "", name, flags=re.I)
+    s = str(name).strip()
     s = re.sub(r"\(.*?\)", "", s)
-    s = re.sub(r"\b\d+\s*(?:litre|l|ml|kg|g|gm|pcs|pack|tray)?\b", "", s, flags=re.I)
+    s = re.sub(r"\b\d+\s*(?:plates?|plate|portions?|serving|litre|l|ml|kg|g|gm|pcs|pieces?|pack|packs|tray)?\b", "", s, flags=re.I)
     s = re.sub(r"\b(fresh|farm|pure|organic|best|packet|whole|natural|desi|cow)\b", "", s, flags=re.I)
-    tokens = s.strip().lower().split()
-    translated = []
-    for t in tokens:
-        if t in GROCERY_TRANSLATION_MAP:
-            translated.append(GROCERY_TRANSLATION_MAP[t])
-        elif len(t) > 2:
-            translated.append(t)
-    res = " ".join(translated).strip()
+    
+    words = re.findall(r"[A-Za-z\u0900-\u097F\u0C00-\u0C7F\u0B80-\u0BFF\u0C80-\u0CFF]+", s.lower())
+    cleaned_tokens = []
+    for w in words:
+        if w in SWIGGY_STOP_WORDS:
+            continue
+        corrected = FOOD_TYPO_MAP.get(w, GROCERY_TRANSLATION_MAP.get(w, w))
+        if len(corrected) > 1:
+            cleaned_tokens.append(corrected)
+    
+    res = " ".join(cleaned_tokens).strip()
     return res if res else "groceries"
+
+RESTAURANT_FOOD_REGEX = (
+    r"\b(biryani|birani|pizza|burger|chicken|chiken|momos|noodles|curry|roll|rolls|thali|dosa|idli|vada|"
+    r"sandwich|rice|fried rice|friedrice|meal|meals|paneer tikka|tikka|kebab|kabab|pasta|cake|ice cream|"
+    r"icecream|shawarma|paratha|naan|soup|chaat|paneer butter masala|butter chicken|dal makhani|chole bhature|pav bhaji)\b"
+)
 
 def search_groceries_swiggy(
     query: str, lang: str = "hi-IN", ui_lang: str = "hinglish", swiggy_token: str | None = None
 ) -> dict[str, Any]:
-    """Queries Swiggy Instamart MCP with honest fallback.
-    - If MCP succeeds with products: shows ONLY those items, prices, and URLs, labelled 'From Swiggy'.
-    - If it fails, no token, or no key: shows NO prices and NO invented items.
-      Shows one card for what the user actually asked, with a Swiggy Instamart search link built from user's words,
-      labelled 'Open Swiggy to see prices'.
-    - Accepts a per-user token from the signed-in client. Never falls back to shared server token unless ALLOW_SERVER_SWIGGY_TOKEN=true.
+    """Queries Swiggy MCP with honest fallback.
+    - If food order (e.g. biryani, pizza, burger): routes to Swiggy Food search (swiggy.com/search?query=...).
+    - If grocery order (e.g. milk, bread, veggies): routes to Swiggy Instamart (swiggy.com/instamart/search?custom_back=true&query=...).
+    - Shows NO fake prices and NO invented items.
     """
     clean_primary_query = clean_swiggy_keyword(query)
-    clean_search_url = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(clean_primary_query or 'groceries')}"
+    is_restaurant_food = bool(re.search(RESTAURANT_FOOD_REGEX, clean_primary_query, re.I))
+    if is_restaurant_food:
+        clean_search_url = f"https://www.swiggy.com/search?query={quote(clean_primary_query or 'food')}"
+        provider_name = "Swiggy Food"
+    else:
+        clean_search_url = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(clean_primary_query or 'groceries')}"
+        provider_name = "Swiggy Instamart"
 
     auth_token = resolve_swiggy_token(swiggy_token)
     auth_info = get_swiggy_auth_url() if not auth_token else None
@@ -337,7 +382,10 @@ def search_groceries_swiggy(
         for it in parsed_items:
             if not it.get("url"):
                 kw = clean_swiggy_keyword(it.get("name", ""))
-                it["url"] = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(kw or 'groceries')}"
+                if is_restaurant_food:
+                    it["url"] = f"https://www.swiggy.com/search?query={quote(kw or 'food')}"
+                else:
+                    it["url"] = f"https://www.swiggy.com/instamart/search?custom_back=true&query={quote(kw or 'groceries')}"
             it["source"] = "From Swiggy"
             num = _parse_numeric_price(it.get("price", ""))
             if num is not None:
@@ -346,22 +394,23 @@ def search_groceries_swiggy(
 
         total_str = f"₹{int(total_sum)}" if has_numeric_price else ""
         return {
-            "provider": "Swiggy Instamart",
+            "provider": provider_name,
             "source": "From Swiggy",
             "mcp_server": SWIGGY_INSTAMART_ENDPOINT,
             "items": parsed_items,
             "total": total_str,
             "order_url": clean_search_url,
-            "speech_summary": "Swiggy se aapke items mil gaye hain. Direct order karne ke liye card par tap karein.",
+            "speech_summary": f"Swiggy par {clean_primary_query} ke results mil gaye hain. Direct order karne ke liye card par tap karein.",
             "swiggy_auth_url": None,
         }
 
     # If it fails, there is no token, or no key:
     # Show NO prices and NO invented items.
-    # Show ONE card for what the user actually asked, with a Swiggy Instamart search link built from user's words,
+    # Show ONE card for what the user actually asked, with a Swiggy search link built from user's words,
     # labelled 'Open Swiggy to see prices'.
+    display_item_name = clean_primary_query.title() if clean_primary_query else (query.strip().title() or "Groceries")
     user_item = {
-        "name": query.strip() or "Groceries",
+        "name": display_item_name,
         "qty": "",
         "price": "Open Swiggy to see prices",
         "url": clean_search_url,
@@ -369,7 +418,7 @@ def search_groceries_swiggy(
     }
 
     return {
-        "provider": "Swiggy Instamart",
+        "provider": provider_name,
         "source": "Open Swiggy to see prices",
         "mcp_server": SWIGGY_INSTAMART_ENDPOINT,
         "eta": "",
@@ -378,7 +427,7 @@ def search_groceries_swiggy(
         "total": "",
         "order_url": clean_search_url,
         "swiggy_auth_url": auth_info["auth_url"] if auth_info else None,
-        "speech_summary": f"Swiggy Instamart par {query} ke liye link taiyar hai. Prices dekhne aur order karne ke liye Swiggy open karein.",
+        "speech_summary": f"{provider_name} par {clean_primary_query} ke liye link taiyar hai. Prices dekhne aur order karne ke liye Swiggy open karein.",
         "note": "Open Swiggy to see prices",
         "is_demo": True,
     }

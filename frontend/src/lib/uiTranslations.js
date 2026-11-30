@@ -28,13 +28,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'Tap the big Voice Button anytime to speak — no wake keyword required. Speak shopping, payments, Swiggy, or "settings"!',
       openVoiceBtn: 'Open Voice Chat (Speak)',
       tasks: {
+        general: { name: 'General Chat', title: 'General Chat & Smart AI', badge: 'Multimodal Web AI', desc: 'Chat freely in Telugu, Hindi or English, ask live news, weather, or everyday questions.' },
         shopping: { name: 'Shopping', title: 'Shopping & Price Comparison', badge: 'Best Deals', desc: 'Find product search links across Amazon, Flipkart, and Croma to check official prices.' },
-        grocery: { name: 'Grocery (Swiggy)', title: 'Grocery & Food (Swiggy)', badge: 'Swiggy Search', desc: 'Find groceries on Swiggy Instamart and open official search links.' },
+        grocery: { name: 'Food & Grocery (Swiggy)', title: 'Food & Grocery (Swiggy)', badge: 'Swiggy Search', desc: 'Order biryani, food, and groceries on Swiggy with direct product links.' },
         movie: { name: 'Movie Tickets', title: 'Movie Tickets & Showtimes', badge: 'BookMyShow', desc: 'Find movies on BookMyShow and open theatre listings to check showtimes.' },
         upi: { name: 'UPI Payments', title: 'Hands-Free UPI Payments', badge: 'Instant & Safe', desc: 'Transfer money via voice to any contact or phone. Auto-opens GPay, PhonePe, or Paytm safely.' },
         youtube: { name: 'YouTube Music', title: 'YouTube Music & Streaming', badge: 'Direct Audio Stream', desc: 'Listen to songs, morning bhajans, latest movie albums, and podcasts completely hands-free.' },
         whatsapp: { name: 'WhatsApp', title: 'WhatsApp Messages by Voice', badge: '1-Tap Family Connect', desc: 'Compose & send WhatsApp messages or photos to Mom, Son, Kirana, or Doctor with voice.' },
-        general: { name: 'AI & Search', title: 'AI Search & Smart Answers', badge: 'Multimodal Web AI', desc: 'Ask live news, local weather, government schemes, crop care, or bill queries with instant answers.' },
       },
     },
     sidebar: {
@@ -79,7 +79,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'I have generated separate Swiggy order links for each item requested — you can tap the direct link next to each product to order.',
       orderItemBtn: 'Order Item on Swiggy',
-      openAllBtn: 'Open Swiggy Instamart',
+      openAllBtn: 'Open Swiggy',
       totalEstimated: 'Estimated Total',
     },
   },
@@ -98,13 +98,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'बोलने के लिए बड़े वॉइस बटन को कभी भी दबाएं — किसी वेक कीवर्ड की जरूरत नहीं। शॉपिंग, पेमेंट्स, स्विगी या सेटिंग्स बोलें!',
       openVoiceBtn: 'वॉइस चैट खोलें (बोलिए)',
       tasks: {
+        general: { name: 'General Chat (सामान्य चैट)', title: 'General Chat और AI खोज', badge: 'वेब एआई', desc: 'ताज़ा खबरें, मौसम, सरकारी योजनाएं या किसी भी सवाल के बारे में तुरंत पूछें।' },
         shopping: { name: 'शॉपिंग', title: 'शॉपिंग और मूल्य तुलना', badge: 'सर्वोत्तम सौदे', desc: 'अमेज़न, फ्लिपकार्ट, क्रोमा पर सर्च लिंक खोजें और आधिकारिक कीमतें देखें।' },
-        grocery: { name: 'राशन (Swiggy)', title: 'राशन और खाना (Swiggy)', badge: 'स्विगी सर्च', desc: 'स्विगी इंस्टामार्ट से दूध, ब्रेड, अंडे और किराने का सामान हर आइटम के अलग लिंक से ऑर्डर करें।' },
+        grocery: { name: 'खाना और राशन (Swiggy)', title: 'खाना और राशन (Swiggy)', badge: 'स्विगी सर्च', desc: 'बिरयानी, खाना और स्विगी का सामान हर आइटम के सीधे लिंक से ऑर्डर करें।' },
         movie: { name: 'मूवी टिकट', title: 'मूवी टिकट और सिनेमा शो', badge: 'बुकमायशो', desc: 'सिनेमा शो का समय, पीवीआर और आईनॉक्स मल्टीप्लेक्स शो का समय और थियेटर लिस्टिंग देखें।' },
         upi: { name: 'यूपीआई भुगतान', title: 'हैंड्स-फ्री यूपीआई भुगतान', badge: 'तुरंत और सुरक्षित', desc: 'किसी भी संपर्क को बोलकर पैसे भेजें। गूगल पे, फोनपे या पेटीएम से सुरक्षित भुगतान करें।' },
         youtube: { name: 'यूट्यूब संगीत', title: 'यूट्यूब संगीत और स्ट्रीमिंग', badge: 'सीधा ऑडियो स्ट्रीम', desc: 'गाने, सुबह के भजन, नए फिल्मी गाने और पॉडकास्ट बिना टाइप किए सुनें।' },
         whatsapp: { name: 'व्हाट्सएप', title: 'वॉइस से व्हाट्सएप संदेश', badge: '1-टैप कनेक्ट', desc: 'मां, बेटे, किराना या डॉक्टर को अपनी आवाज से व्हाट्सएप संदेश या फोटो भेजें।' },
-        general: { name: 'एआई और खोज', title: 'एआई खोज और स्मार्ट उत्तर', badge: 'वेब एआई', desc: 'ताज़ा खबरें, मौसम, सरकारी योजनाएं या किसी भी बिल के बारे में तुरंत पूछें।' },
       },
     },
     sidebar: {
@@ -149,7 +149,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'मैंने आपके सभी मंगवाए गए सामानों के अलग-अलग स्विगी लिंक तैयार कर दिए हैं — आप कार्ड में हर प्रोडक्ट के सीधे लिंक पर टैप करके ऑर्डर कर सकते हैं।',
       orderItemBtn: 'स्विगी पर ऑर्डर करें',
-      openAllBtn: 'स्विगी इंस्टामार्ट खोलें',
+      openAllBtn: 'स्विगी खोलें',
       totalEstimated: 'अनुमानित कुल',
     },
   },
@@ -168,13 +168,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'మాట్లాడటానికి పెద్ద వాయిస్ బటన్‌ను ఎప్పుడైనా నొక్కండి — ఎలాంటి వేక్ కీవర్డ్ అవసరం లేదు. షాపింగ్, పేమెంట్స్, స్విగ్గీ లేదా సెట్టింగ్స్ మాట్లాడండి!',
       openVoiceBtn: 'వాయిస్ చాట్ తెరవండి (మాట్లాడండి)',
       tasks: {
+        general: { name: 'General Chat (జనరల్ చాట్)', title: 'General Chat & AI సమాధానాలు', badge: 'వెబ్ ఏఐ', desc: 'తాజా వార్తలు, వాతావరణం లేదా ఏదైనా ప్రశ్నల గురించి స్వేచ్ఛగా చాట్ చేయండి.' },
         shopping: { name: 'షాపింగ్', title: 'షాపింగ్ & ధరల పోలిక', badge: 'ఉత్తమ ఆఫర్లు', desc: 'Amazon, Flipkart, Croma లలో ధరలను పోల్చండి మరియు తక్కువ ధరకు కొనండి.' },
-        grocery: { name: 'కిరాణా (Swiggy)', title: 'కిరాణా & ఆహారం (Swiggy)', badge: 'స్విగ్గీ సెర్చ్ (MCP)', desc: 'Swiggy Instamart నుండి పాలు, బ్రెడ్, గుడ్లు మరియు కూరగాయలను ప్రతి వస్తువు ప్రత్యేక లింక్‌తో ఆర్డర్ చేయండి.' },
+        grocery: { name: 'ఆహారం & కిరాణా (Swiggy)', title: 'ఆహారం & కిరాణా (Swiggy)', badge: 'స్విగ్గీ సెర్చ్', desc: 'బిర్యానీ, ఆహారం మరియు కిరాణా సామాగ్రిని ప్రతి వస్తువు ప్రత్యక్ష లింక్‌తో ఆర్డర్ చేయండి.' },
         movie: { name: 'సినిమా టిక్కెట్లు', title: 'సినిమా టిక్కెట్లు & షోటైమ్స్', badge: 'BookMyShow', desc: 'సినిమా ప్రదర్శన సమయాలు, థియేటర్ సీట్లు తనిఖీ చేయండి మరియు టిక్కెట్లు బుక్ చేయండి.' },
         upi: { name: 'యూపీఐ చెల్లింపులు', title: 'వాయిస్ యూపీఐ చెల్లింపులు', badge: 'తక్షణ & సురక్షితం', desc: 'మాటలతో ఎవరికైనా డబ్బు పంపండి. Google Pay, PhonePe లేదా Paytm ద్వారా సురక్షితంగా చెల్లించండి.' },
         youtube: { name: 'యూట్యూబ్ మ్యూజిక్', title: 'యూట్యూబ్ మ్యూజిక్ & స్ట్రీమింగ్', badge: 'డైరెక్ట్ ఆడియో', desc: 'పాటలు, భక్తి గీతాలు, కొత్త సినిమా పాటలు టైప్ చేయకుండా వినండి.' },
         whatsapp: { name: 'వాట్సాప్', title: 'వాయిస్ ద్వారా వాట్సాప్ మెసేజ్‌లు', badge: '1-ట్యాప్ కనెక్ట్', desc: 'అమ్మ, కొడుకు, డాక్టర్‌కి మీ వాయిస్ ద్వారా వాట్సాప్ సందేశం లేదా ఫోటో పంపండి.' },
-        general: { name: 'ఏఐ & శోధన', title: 'ఏఐ సెర్చ్ & సమాధానాలు', badge: 'వెబ్ ఏఐ', desc: 'తాజా వార్తలు, వాతావరణం, ప్రభుత్వ పథకాలు లేదా బిల్లు వివరాలను తక్షణమే తెలుసుకోండి.' },
       },
     },
     sidebar: {
@@ -219,7 +219,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'నేను మీరు అడిగిన ప్రతి వస్తువు కోసం వేర్వేరు Swiggy లింకులను సిద్ధం చేశాను — మీరు కార్డ్‌లోని ప్రతి ప్రొడక్ట్ లింక్‌పై క్లిక్ చేసి నేరుగా ఆర్డర్ చేయవచ్చు.',
       orderItemBtn: 'Swiggy లో ఆర్డర్ చేయండి',
-      openAllBtn: 'Swiggy Instamart తెరవండి',
+      openAllBtn: 'Swiggy తెరవండి',
       totalEstimated: 'అంచనా మొత్తం',
     },
   },
@@ -238,13 +238,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'Bolne ke liye bade Voice Button par tap karein — koi wake keyword nahi chahiye. Shopping, payment, Swiggy ya settings bolein!',
       openVoiceBtn: 'Voice Chat Kholo (Boliye)',
       tasks: {
+        general: { name: 'General Chat', title: 'General Chat & Smart AI', badge: 'Web AI', desc: 'Live news, mausam, bill queries ya kisi bhi sawal ke bare mein free chat karein.' },
         shopping: { name: 'Shopping', title: 'Shopping & Price Compare', badge: 'Best Deals', desc: 'Amazon, Flipkart, Croma par search links paayein aur official prices check karein.' },
-        grocery: { name: 'Grocery (Swiggy)', title: 'Grocery & Food (Swiggy)', badge: 'Swiggy Search', desc: 'Swiggy Instamart se doodh, bread, ande har product ke alag link se order karein.' },
+        grocery: { name: 'Food & Grocery (Swiggy)', title: 'Food & Grocery (Swiggy)', badge: 'Swiggy Search', desc: 'Biryani, khana aur Swiggy Instamart har product ke direct link se order karein.' },
         movie: { name: 'Movie Tickets', title: 'Movie Tickets & Cinema', badge: 'BookMyShow', desc: 'Cinema showtimes, showtimes check karein aur BookMyShow open karein.' },
         upi: { name: 'UPI Payments', title: 'Hands-Free UPI Payments', badge: 'Instant & Safe', desc: 'Voice se kisi ko bhi paise transfer karein. GPay, PhonePe ya Paytm se safe payment.' },
         youtube: { name: 'YouTube Music', title: 'YouTube Music & Streaming', badge: 'Direct Audio Stream', desc: 'Gaane, subah ke bhajan aur new film songs bina type kare sunein.' },
         whatsapp: { name: 'WhatsApp', title: 'Voice WhatsApp Message', badge: '1-Tap Connect', desc: 'Mom, Bete, Kirana ya Doctor ko apni aawaz se photo aur WhatsApp message bhejein.' },
-        general: { name: 'AI & Search', title: 'AI Search & Answers', badge: 'Web AI', desc: 'Live news, mausam, bill queries ya sarkari yojanaon ke bare mein turant poochhein.' },
       },
     },
     sidebar: {
@@ -289,7 +289,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'Maine aapke sabhi mangwaye gaye items ke alag-alag Swiggy links taiyar kar diye hain — aap card mein har product ke link se direct order kar sakte hain.',
       orderItemBtn: 'Order on Swiggy',
-      openAllBtn: 'Open Swiggy Instamart',
+      openAllBtn: 'Open Swiggy',
       totalEstimated: 'Estimated Total',
     },
   },
@@ -308,13 +308,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'Matladadaniki pedda Voice Button tap cheyandi — eelaanti wake keyword avasaram ledu. Shopping, payments, Swiggy leda settings cheppandi!',
       openVoiceBtn: 'Voice Chat Open Cheyandi (Matladandi)',
       tasks: {
+        general: { name: 'General Chat', title: 'General Chat & Smart AI', badge: 'Web AI', desc: 'Live news, weather, edaina question kosam general chat cheyandi.' },
         shopping: { name: 'Shopping', title: 'Shopping & Price Search', badge: 'Price Search', desc: 'Amazon, Flipkart, Croma lo product search links open chesi prices check cheyandi.' },
-        grocery: { name: 'Grocery (Swiggy)', title: 'Grocery & Food (Swiggy)', badge: 'Swiggy Search', desc: 'Swiggy Instamart nundi milk, bread, eggs prathi item ki separate link tho order cheyandi.' },
+        grocery: { name: 'Food & Grocery (Swiggy)', title: 'Food & Grocery (Swiggy)', badge: 'Swiggy Search', desc: 'Biryani, food aur groceries items separate links tho direct order cheyandi.' },
         movie: { name: 'Movie Tickets', title: 'Movie Tickets & Cinema', badge: 'BookMyShow', desc: 'Cinema showtimes, showtimes check chesi BookMyShow open cheyandi.' },
         upi: { name: 'UPI Payments', title: 'Hands-Free UPI Payments', badge: 'Instant & Safe', desc: 'Voice dwara evariki ayina money transfer cheyandi. GPay, PhonePe, Paytm safe payments.' },
         youtube: { name: 'YouTube Music', title: 'YouTube Music & Streaming', badge: 'Direct Audio Stream', desc: 'Songs, devullu paatalu, new movies audio type cheyakunda vinandi.' },
         whatsapp: { name: 'WhatsApp', title: 'Voice WhatsApp Messages', badge: '1-Tap Connect', desc: 'Amma, Abbayi, Doctor ki mee voice dwara WhatsApp message send cheyandi.' },
-        general: { name: 'AI & Search', title: 'AI Search & Answers', badge: 'Web AI', desc: 'Live news, weather, bill details direct ga telusukondi.' },
       },
     },
     sidebar: {
@@ -359,7 +359,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'Nenu meeru adigina prathi item kosam separate Swiggy links ready chesanu — meeru card lo unna link pai tap chesi direct order cheyavachu.',
       orderItemBtn: 'Order on Swiggy',
-      openAllBtn: 'Open Swiggy Instamart',
+      openAllBtn: 'Open Swiggy',
       totalEstimated: 'Estimated Total',
     },
   },
@@ -378,13 +378,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'பேச பெரிய வாய்ஸ் பட்டனை எந்த நேரத்திலும் தட்டவும் — வேக் வேர்ட் தேவையில்லை. ஷாப்பிங், பணம் செலுத்துதல், ஸ்விக்கி என எதையும் பேசுங்கள்!',
       openVoiceBtn: 'வாய்ஸ் சாட் திறக்க (பேசுக)',
       tasks: {
+        general: { name: 'General Chat (பொது சாட்)', title: 'General Chat & AI பதில்கள்', badge: 'வலை AI', desc: 'செய்திகள், வானிலை அல்லது எந்த கேள்விகளுக்கும் சுதந்திரமாக சாட் செய்யுங்கள்.' },
         shopping: { name: 'ஷாப்பிங்', title: 'ஷாப்பிங் & விலை ஒப்பீடு', badge: 'சிறந்த சலுகைகள்', desc: 'Amazon, Flipkart, Croma ஆகியவற்றில் விலைகளை ஒப்பிட்டு மலிவான விலையைப் பெறுங்கள்.' },
-        grocery: { name: 'மளிகை (Swiggy)', title: 'மளிகை & உணவு (Swiggy)', badge: '10-15 நிமிடங்களில் டெலிவரி', desc: 'Swiggy Instamart-லிருந்து பால், பிரெட், முட்டை போன்ற பொருட்களை தனித்தனி லிங்க்குகளுடன் ஆர்டர் செய்யுங்கள்.' },
+        grocery: { name: 'உணவு & மளிகை (Swiggy)', title: 'உணவு & மளிகை (Swiggy)', badge: '10-15 நிமிடங்களில் டெலிவரி', desc: 'பிரியாணி, உணவு மற்றும் மளிகைப் பொருட்களை தனித்தனி நேரடி இணைப்புகளுடன் ஆர்டர் செய்யுங்கள்.' },
         movie: { name: 'திரைப்பட டிக்கெட்', title: 'சினிமா டிக்கெட்டுகள் & காட்சிகள்', badge: 'BookMyShow', desc: 'திரைப்படக் காட்சிகளின் நேரம், இருக்கைகள் பார்த்து டிக்கெட்டுகளை பதிவு செய்யுங்கள்.' },
         upi: { name: 'யுபிஐ பணம்', title: 'ஹேண்ட்ஸ்-ஃப்ரீ யுபிஐ கட்டணம்', badge: 'உடனடி & பாதுகாப்பானது', desc: 'குரல் மூலம் யாருக்கும் பணம் அனுப்புங்கள். Google Pay, PhonePe அல்லது Paytm மூலம் பாதுகாப்பாக செலுத்துங்கள்.' },
         youtube: { name: 'யூடியூப் மியூசிக்', title: 'யூடியூப் மியூசிக் & ஸ்ட்ரீமிங்', badge: 'நேரடி ஆடியோ', desc: 'பாடல்கள், பக்தி பாடல்கள் மற்றும் புதிய திரைப்பட ஆடியோவை தட்டச்சு செய்யாமல் கேளுங்கள்.' },
         whatsapp: { name: 'வாட்ஸ்அப்', title: 'குரல் மூலம் வாட்ஸ்அப் செய்தி', badge: '1-தட்டல் இணைப்பு', desc: 'அம்மா, மகன், மருத்துவருக்கு குரல் மூலம் வாட்ஸ்அப் செய்தி அல்லது புகைப்படத்தை அனுப்புங்கள்.' },
-        general: { name: 'AI & தேடல்', title: 'AI தேடல் & பதில்கள்', badge: 'வலை AI', desc: 'செய்திகள், வானிலை, பில் விவரங்களை உடனடியாக தெரிந்து கொள்ளுங்கள்.' },
       },
     },
     sidebar: {
@@ -429,7 +429,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'நீங்கள் கேட்ட ஒவ்வொரு பொருளுக்கும் தனித்தனி Swiggy இணைப்புகளை தயார் செய்துள்ளேன் — கார்டில் உள்ள தனித்தனி லிங்க்குகள் மூலம் நேரடியாக ஆர்டர் செய்யலாம்.',
       orderItemBtn: 'Swiggy-ல் ஆர்டர் செய்',
-      openAllBtn: 'Swiggy Instamart திறக்கவும்',
+      openAllBtn: 'Swiggy திறக்கவும்',
       totalEstimated: 'மதிப்பிடப்பட்ட மொத்தம்',
     },
   },
@@ -448,13 +448,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'Pesa periya Voice Button-ai tap pannunga — wake keyword thevailla. Shopping, payments, Swiggy pesunga!',
       openVoiceBtn: 'Voice Chat Open Pannu (Pesunga)',
       tasks: {
+        general: { name: 'General Chat', title: 'General Chat & Smart AI', badge: 'Web AI', desc: 'Live news, weather, endha doubt-kum free-ah chat pannunga.' },
         shopping: { name: 'Shopping', title: 'Shopping & Price Compare', badge: 'Best Deals', desc: 'Amazon, Flipkart, Croma-la prices compare panni lowest deal edunga.' },
-        grocery: { name: 'Grocery (Swiggy)', title: 'Grocery & Food (Swiggy)', badge: 'Swiggy Search', desc: 'Swiggy Instamart-la milk, bread, eggs items ovvoruthukkum separate link-oda order pannunga.' },
+        grocery: { name: 'Food & Grocery (Swiggy)', title: 'Food & Grocery (Swiggy)', badge: 'Swiggy Search', desc: 'Biryani, food, and grocery items direct order pannunga.' },
         movie: { name: 'Movie Tickets', title: 'Movie Tickets & Cinema', badge: 'BookMyShow', desc: 'Cinema showtimes, showtimes check panni BookMyShow open pannunga.' },
         upi: { name: 'UPI Payments', title: 'Voice UPI Payments', badge: 'Instant & Safe', desc: 'Voice moolama money transfer pannunga. GPay, PhonePe, Paytm safe payments.' },
         youtube: { name: 'YouTube Music', title: 'YouTube Music & Streaming', badge: 'Direct Audio Stream', desc: 'Songs, devotional songs type pannama ketkalam.' },
         whatsapp: { name: 'WhatsApp', title: 'Voice WhatsApp Messages', badge: '1-Tap Connect', desc: 'Amma, Son, Doctor-ku unga voice moolama WhatsApp message anupunga.' },
-        general: { name: 'AI & Search', title: 'AI Search & Answers', badge: 'Web AI', desc: 'Live news, weather, bill details direct-ah therinjikonga.' },
       },
     },
     sidebar: {
@@ -499,7 +499,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'Naan ungalukku ovvoru item-kum separate Swiggy links ready panniten — card-il irukkum link-ai tap panni direct-ah order pannikalam.',
       orderItemBtn: 'Order on Swiggy',
-      openAllBtn: 'Open Swiggy Instamart',
+      openAllBtn: 'Open Swiggy',
       totalEstimated: 'Estimated Total',
     },
   },
@@ -518,13 +518,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'ಮಾತನಾಡಲು ದೊಡ್ಡ ವಾಯ್ಸ್ ಬಟನ್ ಅನ್ನು ಯಾವುದೇ ಸಮಯದಲ್ಲಿ ಒತ್ತಿ — ಯಾವುದೇ ವೇಕ್ ಕೀವರ್ಡ್ ಬೇಕಾಗಿಲ್ಲ. ಶಾಪಿಂಗ್, ಪಾವತಿಗಳು, ಸ್ವಿಗ್ಗಿ ಮಾತನಾಡಿ!',
       openVoiceBtn: 'ವಾಯ್ಸ್ ಚಾಟ್ ತೆರೆಯಿರಿ (ಮಾತನಾಡಿ)',
       tasks: {
+        general: { name: 'General Chat (ಜನರಲ್ ಚಾಟ್)', title: 'General Chat & AI ಉತ್ತರಗಳು', badge: 'ವೆಬ್ AI', desc: 'ಸುದ್ದಿ, ಹವಾಮಾನ ಅಥವಾ ಯಾವುದೇ ಪ್ರಶ್ನೆಗಳಿಗೆ ಮುಕ್ತವಾಗಿ ಚಾಟ್ ಮಾಡಿ.' },
         shopping: { name: 'ಶಾಪಿಂಗ್', title: 'ಶಾಪಿಂಗ್ ಮತ್ತು ಬೆಲೆ ಹೋಲಿಕೆ', badge: 'ಉತ್ತಮ ಆಫರ್‌ಗಳು', desc: 'Amazon, Flipkart, Croma ನಲ್ಲಿ ಲೈವ್ ಬೆಲೆಗಳನ್ನು ಹೋಲಿಸಿ ಕಡಿಮೆ ಬೆಲೆಗೆ ಖರೀದಿಸಿ.' },
-        grocery: { name: 'ದಿನಸಿ (Swiggy)', title: 'ದಿನಸಿ & ಆಹಾರ (Swiggy)', badge: 'ಸ್ವಿಗ್ಗಿ ಹುಡುಕಾಟ', desc: 'Swiggy Instamart ನಿಂದ ಹಾಲು, ಬ್ರೆಡ್, ಮೊಟ್ಟೆಗಳನ್ನು ಪ್ರತಿಯೊಂದು ವಸ್ತುವಿಗೆ ಪ್ರತ್ಯೇಕ ಲಿಂಕ್‌ನೊಂದಿಗೆ ಆರ್ಡರ್ ಮಾಡಿ.' },
+        grocery: { name: 'ಆಹಾರ & ದಿನಸಿ (Swiggy)', title: 'ಆಹಾರ & ದಿನಸಿ (Swiggy)', badge: 'ಸ್ವಿಗ್ಗಿ ಹುಡುಕಾಟ', desc: 'ಬಿರಿಯಾನಿ, ಆಹಾರ ಮತ್ತು ದಿನಸಿ ವಸ್ತುಗಳನ್ನು ಪ್ರತ್ಯೇಕ ಲಿಂಕ್‌ನೊಂದಿಗೆ ಆರ್ಡರ್ ಮಾಡಿ.' },
         movie: { name: 'ಚಲನಚಿತ್ರ ಟಿಕೆಟ್', title: 'ಸಿನಿಮಾ ಟಿಕೆಟ್‌ಗಳು & ಶೋಗಳು', badge: 'BookMyShow', desc: 'ಸಿನಿಮಾ ಶೋ ಸಮಯಗಳು, ಥಿಯೇಟರ್ ಸೀಟುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಟಿಕೆಟ್‌ಗಳನ್ನು ಬುಕ್ ಮಾಡಿ.' },
         upi: { name: 'ಯುಪಿಐ ಪಾವತಿ', title: 'ಹ್ಯಾಂಡ್ಸ್-ಫ್ರೀ ಯುಪಿಐ ಪಾವತಿ', badge: 'ತಕ್ಷಣ & ಸುರಕ್ಷಿತ', desc: 'ಧ್ವನಿಯ ಮೂಲಕ ಯಾರಿಗಾದರೂ ಹಣ ಕಳುಹಿಸಿ. Google Pay, PhonePe ಅಥವಾ Paytm ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಪಾವತಿಸಿ.' },
         youtube: { name: 'ಯೂಟ್ಯೂಬ್ ಮ್ಯೂಸಿಕ್', title: 'ಯೂಟ್ಯೂಬ್ ಮ್ಯೂಸಿಕ್ & ಸ್ಟ್ರೀಮಿಂಗ್', badge: 'ನೇರ ಆಡಿಯೋ', desc: 'ಹಾಡುಗಳು, ಭಕ್ತಿಗೀತೆಗಳು ಮತ್ತು ಹೊಸ ಚಲನಚಿತ್ರ ಆಡಿಯೊವನ್ನು ಟೈಪ್ ಮಾಡದೆಯೇ ಆಲಿಸಿ.' },
         whatsapp: { name: 'ವಾಟ್ಸಾಪ್', title: 'ಧ್ವನಿಯ ಮೂಲಕ ವಾಟ್ಸಾಪ್ ಸಂದೇಶ', badge: '1-ಟ್ಯಾಪ್ ಕನೆಕ್ಟ್', desc: 'ಅಮ್ಮ, ಮಗ, ವೈದ್ಯರಿಗೆ ನಿಮ್ಮ ಧ್ವನಿಯ ಮೂಲಕ ವಾಟ್ಸಾಪ್ ಸಂದೇಶ ಅಥವಾ ಫೋಟೋ ಕಳುಹಿಸಿ.' },
-        general: { name: 'AI & ಹುಡುಕಾಟ', title: 'AI ಹುಡುಕಾಟ & ಉತ್ತರಗಳು', badge: 'ವೆಬ್ AI', desc: 'ಸುದ್ದಿ, ಹವಾಮಾನ, ಬಿಲ್ ವಿವರಗಳನ್ನು ತಕ್ಷಣವೇ ತಿಳಿದುಕೊಳ್ಳಿ.' },
       },
     },
     sidebar: {
@@ -569,7 +569,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'ನೀವು ಕೇಳಿದ ಪ್ರತಿಯೊಂದು ವಸ್ತುವಿಗೆ ಪ್ರತ್ಯೇಕ Swiggy ಲಿಂಕ್‌ಗಳನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗಿದೆ — ಕಾರ್ಡ್‌ನಲ್ಲಿರುವ ಲಿಂಕ್‌ಗಳನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ನೇರವಾಗಿ ಆರ್ಡರ್ ಮಾಡಿ.',
       orderItemBtn: 'Swiggy ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ',
-      openAllBtn: 'Swiggy Instamart ತೆರೆಯಿರಿ',
+      openAllBtn: 'Swiggy ತೆರೆಯಿರಿ',
       totalEstimated: 'ಅಂದಾಜು ಒಟ್ಟು',
     },
   },
@@ -588,13 +588,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'Mathanadalu doddha Voice Button tap maadi — wake keyword avashyakate illa. Shopping, payments, Swiggy mathanadi!',
       openVoiceBtn: 'Voice Chat Open Maadi (Boliye)',
       tasks: {
+        general: { name: 'General Chat', title: 'General Chat & Smart AI', badge: 'Web AI', desc: 'Live news, weather, yavude question ge free aagi chat maadi.' },
         shopping: { name: 'Shopping', title: 'Shopping & Price Compare', badge: 'Best Deals', desc: 'Amazon, Flipkart, Croma-dalli prices compare maadi lowest deal thagoli.' },
-        grocery: { name: 'Grocery (Swiggy)', title: 'Grocery & Food (Swiggy)', badge: 'Swiggy Search', desc: 'Swiggy Instamart inda milk, bread, eggs items ge separate link jothe order maadi.' },
+        grocery: { name: 'Food & Grocery (Swiggy)', title: 'Food & Grocery (Swiggy)', badge: 'Swiggy Search', desc: 'Biryani, food, and grocery items direct order maadi.' },
         movie: { name: 'Movie Tickets', title: 'Movie Tickets & Cinema', badge: 'BookMyShow', desc: 'Cinema showtimes, showtimes check maadi BookMyShow open maadi.' },
         upi: { name: 'UPI Payments', title: 'Voice UPI Payments', badge: 'Instant & Safe', desc: 'Voice moolaka money transfer maadi. GPay, PhonePe, Paytm safe payments.' },
         youtube: { name: 'YouTube Music', title: 'YouTube Music & Streaming', badge: 'Direct Audio Stream', desc: 'Songs, devotional songs type maadade keli.' },
         whatsapp: { name: 'WhatsApp', title: 'Voice WhatsApp Messages', badge: '1-Tap Connect', desc: 'Amma, Maga, Doctor-ge nimma voice moolaka WhatsApp message kaluhisi.' },
-        general: { name: 'AI & Search', title: 'AI Search & Answers', badge: 'Web AI', desc: 'Live news, weather, bill details direct aagi thiliyiri.' },
       },
     },
     sidebar: {
@@ -639,7 +639,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'Naanu nimage prathi item-gu separate Swiggy links ready madidini — card nalli iruva link tap maadi direct order madikoli.',
       orderItemBtn: 'Order on Swiggy',
-      openAllBtn: 'Open Swiggy Instamart',
+      openAllBtn: 'Open Swiggy',
       totalEstimated: 'Estimated Total',
     },
   },
@@ -658,13 +658,13 @@ export const UI_STRINGS = {
       voiceBannerDesc: 'बोलण्यासाठी मोठ्या व्हॉइस बटणावर कधीही टॅप करा — वेक कीवर्डची गरज नाही. खरेदी, पेमेंट्स, स्विगी किंवा सेटिंग्ज बोला!',
       openVoiceBtn: 'व्हॉइस चॅट उघडा (बोला)',
       tasks: {
+        general: { name: 'General Chat (जनरल चॅट)', title: 'General Chat आणि AI उत्तरे', badge: 'वेब AI', desc: 'बातम्या, हवामान किंवा कोणत्याही प्रश्नांसाठी मोकळेपणाने चॅट करा.' },
         shopping: { name: 'खरेदी', title: 'खरेदी आणि किंमत तुलना', badge: 'सर्वोत्तम ऑफर्स', desc: 'Amazon, Flipkart, Croma वर थेट किमतींची तुलना करा आणि सर्वोत्तम डील मिळवा.' },
-        grocery: { name: 'किराणा (Swiggy)', title: 'किराणा आणि खाद्यपदार्थ (Swiggy)', badge: 'स्विगी सर्च', desc: 'Swiggy Instamart वरून दूध, ब्रेड, अंडी प्रत्येक उत्पादनाच्या स्वतंत्र लिंकसह ऑर्डर करा.' },
+        grocery: { name: 'खाद्यपदार्थ आणि किराणा (Swiggy)', title: 'खाद्यपदार्थ आणि किराणा (Swiggy)', badge: 'स्विगी सर्च', desc: 'बिर्याणी, जेवण आणि किराणा थेट स्वतंत्र लिंकवरून मागवा.' },
         movie: { name: 'चित्रपट तिकिटे', title: 'चित्रपट तिकिटे आणि शो', badge: 'BookMyShow', desc: 'चित्रपट शोचे वेळापत्रक, थिएटरमधील जागा तपासा आणि तिकिटे बुक करा.' },
         upi: { name: 'यूपीआय पेमेंट', title: 'हँड्स-फ్రీ यूपीआय पेमेंट', badge: 'त्वरित आणि सुरक्षित', desc: 'आवाजाद्वारे कोणालाही पैसे पाठवा. Google Pay, PhonePe किंवा Paytm द्वारे सुरक्षितपणे पैसे भरा.' },
         youtube: { name: 'यूट्यूब संगीत', title: 'यूट्यूब संगीत आणि प्रवाह', badge: 'थेट ऑडिओ प्रवाह', desc: 'गाणी, सकाळची भजने आणि नवीन चित्रपटांचे ऑडिओ टाइप न करता ऐका.' },
         whatsapp: { name: 'व्हॉट्सअॅप', title: 'आवाजाद्वारे व्हॉट्सअॅप संदेश', badge: '1-टॅप कनेक्ट', desc: 'आई, मुलगा, किराणा किंवा डॉक्टरांना आवाजाद्वारे व्हॉट्सअॅप संदेश किंवा फोटो पाठवा.' },
-        general: { name: 'AI आणि शोध', title: 'AI शोध आणि स्मार्ट उत्तरे', badge: 'वेब AI', desc: 'बातम्या, हवामान, बिल तपशील याबद्दल त्वरित माहिती मिळवा.' },
       },
     },
     sidebar: {
@@ -709,7 +709,7 @@ export const UI_STRINGS = {
     swiggy: {
       separateLinksNotice: 'मी तुमच्या सर्व मागवलेल्या उत्पादनांसाठी स्वतंत्र Swiggy लिंक्स तयार केल्या आहेत — तुम्ही कार्डमधील प्रत्येक लिंकवरून थेट ऑर्डर करू शकता.',
       orderItemBtn: 'Swiggy वर ऑर्डर करा',
-      openAllBtn: 'Swiggy Instamart उघडा',
+      openAllBtn: 'Swiggy उघडा',
       totalEstimated: 'अंदाजे एकूण',
     },
   },

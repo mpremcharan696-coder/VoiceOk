@@ -10,7 +10,7 @@ services:
       - path: .env
         required: false
     environment:
-      - VITE_BACKEND_URL=${VITE_BACKEND_URL:-${BACKEND_URL:-http://localhost:8000}}
+      - VITE_BACKEND_URL=${VITE_BACKEND_URL:-${BACKEND_URL:-https://voiceok-backend.onrender.com}}
     depends_on:
       - backend
 

@@ -15,11 +15,7 @@ export function getBackendUrl() {
   }
   // Sanitize internal hostnames or missing protocol
   if (!url || url === 'voiceok-backend') {
-    if (typeof window !== 'undefined' && window.location.hostname.includes('render.com')) {
-      url = 'https://voiceok-backend.onrender.com';
-    } else {
-      url = import.meta.env.DEV ? 'http://localhost:8000' : 'https://voiceok-backend.onrender.com';
-    }
+    url = 'https://voiceok-backend.onrender.com';
   }
   if (url && !/^https?:\/\//i.test(url)) {
     url = `https://${url}`;

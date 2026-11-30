@@ -19,6 +19,24 @@ import { getUiStrings } from '../lib/uiTranslations';
 
 export const ALL_TASK_DEFINITIONS = [
   {
+    id: 'general',
+    name: 'General Chat',
+    title: 'General Chat & AI Assistant',
+    badge: 'Multilingual AI',
+    badgeColor: '#d97706',
+    badgeBg: '#fef3c7',
+    icon: Sparkles,
+    iconColor: '#f5b800',
+    iconBg: '#fef9c3',
+    description: 'Chat freely in Telugu, Hindi, English or regional languages, ask live news, weather, or everyday questions.',
+    prompts: [
+      'Hi voiceOK, aap kya kar sakte hain?',
+      'eroju latest ai news chepu',
+      'telugu lo chepu',
+      'Aaj ka mausam kaisa hai?',
+    ],
+  },
+  {
     id: 'shopping',
     name: 'Shopping',
     title: 'Shopping & Price Search',
@@ -45,8 +63,9 @@ export const ALL_TASK_DEFINITIONS = [
     icon: ShoppingCart,
     iconColor: '#fc8019',
     iconBg: '#ffedd5',
-    description: 'Find groceries on Swiggy Instamart and open official search links.',
+    description: 'Find food and groceries on Swiggy and open official search links.',
     prompts: [
+      'Chicken biryani order karo',
       'Swiggy se doodh aur bread search karo',
       'Swiggy se sabzi search cheyyi',
       'Groceries on Swiggy Instamart',
@@ -117,23 +136,6 @@ export const ALL_TASK_DEFINITIONS = [
     prompts: [
       'WhatsApp Ramesh that I am reaching soon',
       'Mummy ko WhatsApp message bhejo',
-    ],
-  },
-  {
-    id: 'general',
-    name: 'AI & Search',
-    title: 'Multilingual AI & Search',
-    badge: 'Telugu • Hindi • English',
-    badgeColor: '#d97706',
-    badgeBg: '#fef3c7',
-    icon: Sparkles,
-    iconColor: '#f5b800',
-    iconBg: '#fef9c3',
-    description: 'Ask questions, get web search answers, latest news, weather, or speak in any Indic language.',
-    prompts: [
-      'eroju latest ai news chepu',
-      'telugu lo chepu',
-      'Aaj ka mausam kaisa hai?',
     ],
   },
 ];

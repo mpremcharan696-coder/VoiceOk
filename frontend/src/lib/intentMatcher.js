@@ -1,6 +1,7 @@
 import Fuse from 'fuse.js';
 import { MOCK_CONTACTS } from './mockContacts.js';
 import { toDigits } from './numberWords.js';
+import { cleanSwiggyQuery } from './groceryCleaner.js';
 
 const fuse = new Fuse(MOCK_CONTACTS, {
   keys: ['name'],
@@ -60,8 +61,10 @@ export function matchIntent(text) {
   if (/\b(buy|kharidna|price|compare|laptop|phone|shoes|deals)\b/.test(lower)) {
     return { intent: 'shopping', contact: null, contacts: [], amount: null, query: text.trim(), confidence: 0.85 };
   }
-  if (/\b(swiggy|instamart|grocery|doodh|milk|bread|eggs|sabzi|fruits)\b/.test(lower)) {
-    return { intent: 'grocery', contact: null, contacts: [], amount: null, query: text.trim(), confidence: 0.85 };
+  const isGroceryOrFood = /\b(swiggy|instamart|grocery|groceries|doodh|milk|bread|eggs|sabzi|fruits|biryani|birani|chicken|chiken|pizza|burger|curry|momos|noodles|khana|food)\b/i.test(lower);
+  if (isGroceryOrFood && !/\b(movie|ticket|tickets|theatre|cinema|bhejo|transfer|upi|rupaye|rupees)\b/i.test(lower)) {
+    const cleanQ = cleanSwiggyQuery(text);
+    return { intent: 'grocery', contact: null, contacts: [], amount: null, query: cleanQ, confidence: 0.88 };
   }
   if (/\b(movie|ticket|tickets|cinema|showtimes|theatre|theater|bookmyshow)\b/.test(lower)) {
     return { intent: 'movie', contact: null, contacts: [], amount: null, query: text.trim(), confidence: 0.85 };

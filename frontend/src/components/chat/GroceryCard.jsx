@@ -1,34 +1,5 @@
 import { ExternalLink, Zap, ShoppingCart } from 'lucide-react';
-
-const GROCERY_FALLBACK_MAP = {
-  doodh: 'milk',
-  dudh: 'milk',
-  anda: 'eggs',
-  ande: 'eggs',
-  roti: 'bread',
-  dahi: 'curd',
-  makkhan: 'butter',
-  pyaaz: 'onion',
-  tamatar: 'tomato',
-  aloo: 'potato',
-  chini: 'sugar',
-  namak: 'salt',
-  tel: 'cooking oil',
-  chai: 'tea',
-  paneer: 'paneer',
-  atta: 'atta',
-  chawal: 'rice',
-};
-
-function cleanSwiggyQuery(rawName) {
-  if (!rawName) return 'groceries';
-  let s = String(rawName).replace(/\(.*?\)/g, '').replace(/\b\d+\s*(?:litre|l|ml|kg|g|gm|pcs|pack|tray)?\b/gi, '');
-  s = s.replace(/\b(fresh|farm|pure|organic|best|packet|whole|natural|desi|cow)\b/gi, '').trim().toLowerCase();
-  const tokens = s.split(/\s+/).filter(Boolean);
-  const mapped = tokens.map((t) => GROCERY_FALLBACK_MAP[t] || t);
-  const result = mapped.join(' ').trim();
-  return result || 'groceries';
-}
+import { cleanSwiggyQuery, getSwiggySearchUrl, isSwiggyRestaurantFood, resolveSwiggyOrderUrl } from '../../lib/groceryCleaner';
 
 export default function GroceryCard({ data }) {
   if (!data) return null;
@@ -44,6 +15,10 @@ export default function GroceryCard({ data }) {
   } = data;
 
   const isDemoOrSearch = is_demo || data.source?.includes('Open Swiggy') || !total;
+  const primaryClean = items[0] ? cleanSwiggyQuery(items[0].search_query || items[0].name) : '';
+  const isFood = isSwiggyRestaurantFood(primaryClean);
+  const resolvedProvider = provider && provider !== 'Swiggy Instamart' ? provider : (isFood ? 'Swiggy Food' : 'Swiggy Instamart');
+  const resolvedOrderUrl = resolveSwiggyOrderUrl(order_url, primaryClean);
 
   return (
     <div className="deal-card grocery-deal-card" style={{
@@ -59,7 +34,7 @@ export default function GroceryCard({ data }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', fontWeight: 700, color: '#fc8019' }}>
           <ShoppingCart size={16} color="#fc8019" />
-          <span>{provider.toUpperCase()}</span>
+          <span>{resolvedProvider.toUpperCase()}</span>
           {isDemoOrSearch && (
             <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#b45309', background: '#fef3c7', border: '1px solid #fde68a', padding: '1px 6px', borderRadius: 4 }}>
               Demo
@@ -108,7 +83,7 @@ export default function GroceryCard({ data }) {
           </div>
           {items.map((item, idx) => {
             const cleanQuery = cleanSwiggyQuery(item.search_query || item.name);
-            const itemUrl = item.url || `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(cleanQuery)}`;
+            const itemUrl = resolveSwiggyOrderUrl(item.url, cleanQuery);
             return (
               <div
                 key={idx}
@@ -179,16 +154,16 @@ export default function GroceryCard({ data }) {
       }}>
         <div>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            {total ? 'Estimated Total' : 'Swiggy Instamart'}
+            {total ? 'Estimated Total' : resolvedProvider}
           </span>
           <div style={{ fontSize: total ? '1.15rem' : '0.92rem', fontWeight: 700, color: 'var(--text-primary)' }}>
             {total || 'Open Swiggy to see prices'}
           </div>
         </div>
 
-        {order_url && (
+        {resolvedOrderUrl && (
           <a
-            href={order_url}
+            href={resolvedOrderUrl}
             target="_blank"
             rel="noopener noreferrer"
             style={{
@@ -205,7 +180,7 @@ export default function GroceryCard({ data }) {
               boxShadow: '0 2px 6px rgba(252, 128, 25, 0.3)',
             }}
           >
-            <span>Open Swiggy</span>
+            <span>{isFood ? 'Open Swiggy Food' : 'Open Swiggy'}</span>
             <ExternalLink size={14} />
           </a>
         )}

@@ -34,6 +34,7 @@ import { getUiStrings } from './lib/uiTranslations';
 import ThinkingStatus from './components/chat/ThinkingStatus';
 import ChatComposer from './components/chat/ChatComposer';
 import ChatMessage from './components/chat/ChatMessage';
+import { cleanSwiggyQuery, getSwiggySearchUrl, isSwiggyRestaurantFood, resolveSwiggyOrderUrl } from './lib/groceryCleaner';
 import { useBackend, getBackendUrl } from './hooks/useBackend';
 import { useSpeechIn } from './hooks/useSpeechIn';
 import { useSpeechOut } from './hooks/useSpeechOut';
@@ -718,27 +719,43 @@ export default function App() {
         taskId: targetTaskId,
       });
     } else if (res.intent === 'grocery') {
-      const targetUrl = res.grocery_data?.order_url || 'https://www.swiggy.com/instamart';
-      const guidance = getGuidanceRedirectText('Swiggy Instamart', settings.uiLang);
+      const cleanProd = cleanSwiggyQuery(res.query || text);
+      const isFood = isSwiggyRestaurantFood(cleanProd);
+      const targetUrl = resolveSwiggyOrderUrl(res.grocery_data?.order_url, cleanProd);
+      const providerLabel = isFood ? 'Swiggy Food' : (res.grocery_data?.provider || 'Swiggy Instamart');
+      const guidance = getGuidanceRedirectText(providerLabel, settings.uiLang);
       const uiStrings = getUiStrings(settings.uiLang || 'en');
-      const voiceSpeech = res.reply || uiStrings.swiggy.separateLinksNotice;
+      const voiceSpeech = res.reply || uiStrings.swiggy?.separateLinksNotice || `${providerLabel} par ${cleanProd} search kar diya hai.`;
+      const displayName = cleanProd.replace(/\b\w/g, (c) => c.toUpperCase()) || (isFood ? 'Food' : 'Groceries');
+
+      const resolvedGroceryData = res.grocery_data ? {
+        ...res.grocery_data,
+        provider: providerLabel,
+        order_url: targetUrl,
+        items: (res.grocery_data.items || []).map((it) => ({
+          ...it,
+          name: (isFood && (it.name?.toLowerCase().includes('order') || !it.name)) ? displayName : it.name,
+          url: resolveSwiggyOrderUrl(it.url, it.search_query || it.name || cleanProd),
+        })),
+      } : {
+        provider: providerLabel,
+        items: [
+          {
+            name: displayName,
+            price: 'Open Swiggy to see prices',
+            url: targetUrl,
+            source: 'Open Swiggy to see prices',
+          },
+        ],
+        total: '',
+        order_url: targetUrl,
+        is_demo: true,
+      };
+
       reply(`${voiceSpeech} ${guidance}`, {
-        grocery: res.grocery_data || {
-          provider: 'Swiggy Instamart',
-          items: [
-            {
-              name: text.trim() || 'Groceries',
-              price: 'Open Swiggy to see prices',
-              url: `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(text.trim() || 'groceries')}`,
-              source: 'Open Swiggy to see prices',
-            },
-          ],
-          total: '',
-          order_url: `https://www.swiggy.com/instamart/search?custom_back=true&query=${encodeURIComponent(text.trim() || 'groceries')}`,
-          is_demo: true,
-        },
+        grocery: resolvedGroceryData,
         intent: 'grocery',
-        copilot: { taskType: 'grocery', targetUrl, targetLabel: 'Open Swiggy Instamart →' },
+        copilot: { taskType: 'grocery', targetUrl, targetLabel: `Open ${providerLabel} →` },
         taskId: targetTaskId,
       });
     } else if (res.intent === 'movie') {
@@ -873,6 +890,13 @@ export default function App() {
     }
 
     // 2.8 Voice Navigation: Switch to Specific Tasks
+    // General Chat & AI Assistant
+    if (/^(open |go to )?(general|general chat|ai|ai chat|general section|chitchat)( kholo| jao| open cheyyi| open pannu| open maadi| ughada)?$/i.test(cmdLower)) {
+      setActiveTaskId('general');
+      speak(settings.uiLang === 'en' ? 'Opened General Chat.' : 'General Chat khol diya hai. Aap kuch bhi poochh sakte hain.', settings.lang);
+      return;
+    }
+
     // Shopping & Price Comparison
     if (/^(open |go to )?(shopping|price comparison|compare deals|kharidari|shopping section|deals section)( kholo| jao| open cheyyi| open pannu| open maadi| ughada)?$/i.test(cmdLower)) {
       setActiveTaskId('shopping');
