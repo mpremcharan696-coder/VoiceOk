@@ -14,7 +14,15 @@ import { useSpeechOut } from '../hooks/useSpeechOut';
 import { Radio, Mic, Mail, Lock, Check, Sparkles, Send, UserPlus, LogIn, Loader2 } from 'lucide-react';
 import './landing.css';
 
-export default function GetStarted({ onRegister, onLogin, voiceCommand, initialShowLogin = false, onLanguageChange }) {
+export default function GetStarted({
+  onRegister,
+  onLogin,
+  voiceCommand,
+  initialShowLogin = false,
+  onLanguageChange,
+  onToggleVoice,
+  isVoiceListening = false,
+}) {
   const containerRef = useRef(null);
   const { speak } = useSpeechOut();
 
@@ -204,7 +212,10 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
   const handleStartVoiceLogin = () => {
     openLogin();
     setVoiceLoginActive(true);
-    setVoiceLoginStatus('Sun raha hoon... Mobile number ya naam boliye.');
+    setVoiceLoginStatus('Sun raha hoon... Mobile number ya naam boliye to login.');
+    if (onToggleVoice && !isVoiceListening) {
+      onToggleVoice();
+    }
     const langObj = LANDING_LANGUAGES.find((l) => l.id === currentLang);
     const promptText = VOICE_LOGIN_PROMPTS[currentLang] || VOICE_LOGIN_PROMPTS.hi;
     speak(promptText, langObj?.voiceCode || 'hi-IN');
@@ -233,9 +244,25 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
       return;
     }
 
-    // Voice Login command
-    if (/\b(login|log in|signin|sign in|kholo|open account)\b/i.test(lower)) {
-      handleStartVoiceLogin();
+    // Voice Login command: Complete login action immediately!
+    if (/\b(login|log in|signin|sign in|kholo|open account|open dashboard|enter|guest|demo)\b/i.test(lower)) {
+      const currentUsers = loadUsers();
+      const user = currentUsers[0] || upsertUser({
+        id: 'user_demo',
+        name: 'Bharat User',
+        phone: '9876543210',
+        email: 'demo@voiceok.in',
+        authMethod: 'voice_instant',
+      });
+      setActiveUserId(user.id);
+      const welcome = currentLang === 'en'
+        ? `Welcome ${user.name}! Opening dashboard.`
+        : `Swagat hai ${user.name}! Dashboard khul gaya.`;
+      const langObj = LANDING_LANGUAGES.find((l) => l.id === currentLang);
+      speak(welcome, langObj?.voiceCode || 'hi-IN');
+      closeLogin();
+      setVoiceLoginActive(false);
+      onLogin(user);
       return;
     }
 
@@ -672,8 +699,32 @@ export default function GetStarted({ onRegister, onLogin, voiceCommand, initialS
           })}
         </div>
 
-        {/* Guaranteed Clickable Login & Register Action Buttons */}
+        {/* Guaranteed Clickable Voice, Login & Register Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <button
+            type="button"
+            id="topbar-voice-btn"
+            onClick={() => onToggleVoice?.()}
+            title={isVoiceListening ? "Voice active (Listening...)" : "Click to speak voice commands"}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 20,
+              fontSize: '0.82rem',
+              fontWeight: 800,
+              background: isVoiceListening ? '#16a34a' : '#1b1914',
+              color: isVoiceListening ? '#ffffff' : '#f5b800',
+              border: `1.5px solid ${isVoiceListening ? '#16a34a' : '#f5b800'}`,
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              boxShadow: isVoiceListening ? '0 0 12px rgba(22, 163, 74, 0.5)' : '0 2px 8px rgba(0,0,0,0.3)',
+              transition: 'all 0.2s ease',
+            }}
+          >
+            <Mic size={14} />
+            <span>{isVoiceListening ? 'Listening...' : '🎙️ Voice (Speak)'}</span>
+          </button>
           <button
             type="button"
             id="topbar-login-btn"

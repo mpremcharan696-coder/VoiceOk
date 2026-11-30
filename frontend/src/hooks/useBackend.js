@@ -104,7 +104,7 @@ export function useBackend() {
         // timeout or network error: fall through to the local matcher
       }
     }
-    return matchIntent(text);
+    return matchIntent(text, uiLang);
   }, []);
 
   return {

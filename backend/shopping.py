@@ -92,6 +92,57 @@ def _parse_numeric_price(price_str: str) -> float | None:
         return None
 
 
+def _format_deals_speech(clean_q: str, ui_lang: str) -> str:
+    l = (ui_lang or "en").lower()
+    if l in ("te", "tenglish"):
+        return f"{clean_q} కోసం డీల్స్ సెర్చ్ లింక్‌లు సిద్ధం చేశాము. ధరలను చూడటానికి లింక్ నొక్కండి."
+    if l in ("ta", "tanglish"):
+        return f"{clean_q}-க்கான விற்பனையாளர் தேடல் இணைப்புகள் தயாராக உள்ளன. விலைகளை சரிபார்க்க தட்டவும்."
+    if l in ("kn", "kanglish"):
+        return f"{clean_q} ಗಾಗಿ ಶಾಪಿಂಗ್ ಹುಡುಕಾಟ ಲಿಂಕ್‌ಗಳು ಸಿದ್ಧವಾಗಿವೆ. ಬೆಲೆಗಳನ್ನು ನೋಡಲು ಲಿಂಕ್ ಒತ್ತಿ."
+    if l == "mr":
+        return f"{clean_q} साठी रिटेलर सर्च लिंक्स तयार केल्या आहेत. किंमती पाहण्यासाठी लिंकवर टॅप करा."
+    if l == "hi":
+        return f"मैंने {clean_q} के लिए रिटेलर सर्च लिंक तैयार कर दिए हैं। कीमतें देखने के लिए लिंक पर टैप करें।"
+    if l == "hinglish":
+        return f"Maine {clean_q} ke liye retailer search links taiyar kar diye hain. Prices check karne ke liye link par tap karein."
+    return f"Retailer search links for {clean_q} are ready. Tap to check official prices."
+
+
+def _format_grocery_speech(provider_name: str, clean_item: str, ui_lang: str) -> str:
+    l = (ui_lang or "en").lower()
+    if l in ("te", "tenglish"):
+        return f"{provider_name} లో {clean_item} కోసం లింక్ సిద్ధంగా ఉంది. ఆర్డర్ చేయడానికి స్విగ్గీ తెరవండి."
+    if l in ("ta", "tanglish"):
+        return f"{provider_name}-இல் {clean_item}-க்கான இணைப்பு தயாராக உள்ளது. ஆர்டர் செய்ய ஸ்விகியைத் திறக்கவும்."
+    if l in ("kn", "kanglish"):
+        return f"{provider_name} ನಲ್ಲಿ {clean_item} ಗಾಗಿ ಲಿಂಕ್ ಸಿದ್ಧವಾಗಿದೆ. ಆರ್ಡರ್ ಮಾಡಲು ಸ್ವಿಗ್ಗಿ ತೆರೆಯಿರಿ."
+    if l == "mr":
+        return f"{provider_name} वर {clean_item} साठी लिंक तयार आहे. ऑर्डर करण्यासाठी स्विगी उघडा."
+    if l == "hi":
+        return f"{provider_name} पर {clean_item} के लिए लिंक तैयार है। ऑर्डर करने के लिए स्विगी खोलें।"
+    if l == "hinglish":
+        return f"{provider_name} par {clean_item} ke liye link taiyar hai. Prices dekhne aur order karne ke liye Swiggy open karein."
+    return f"Search link for {clean_item} on {provider_name} is ready. Open Swiggy to view prices and order."
+
+
+def _format_movie_speech(clean_title: str, ui_lang: str) -> str:
+    l = (ui_lang or "en").lower()
+    if l in ("te", "tenglish"):
+        return f"{clean_title} కోసం బుక్‌మైషో సెర్చ్ లింక్ సిద్ధంగా ఉంది. షో సమయాల కోసం బుక్‌మైషో తెరవండి."
+    if l in ("ta", "tanglish"):
+        return f"{clean_title}-க்கான BookMyShow தேடல் இணைப்பு தயாராக உள்ளது. காட்சிகளுக்கு BookMyShow-ஐத் திறக்கவும்."
+    if l in ("kn", "kanglish"):
+        return f"{clean_title} ಗಾಗಿ BookMyShow ಲಿಂಕ್ ಸಿದ್ಧವಾಗಿದೆ. ಶೋ ಸಮಯಗಳಿಗಾಗಿ BookMyShow ತೆರೆಯಿರಿ."
+    if l == "mr":
+        return f"{clean_title} साठी BookMyShow सर्च लिंक तयार आहे. शोच्या वेळा पाहण्यासाठी BookMyShow उघडा."
+    if l == "hi":
+        return f"{clean_title} के लिए BookMyShow सर्च लिंक तैयार है। शो के समय देखने के लिए BookMyShow खोलें।"
+    if l == "hinglish":
+        return f"{clean_title} ke liye BookMyShow search link ready hai. Showtimes ke liye BookMyShow open karein."
+    return f"BookMyShow search link for {clean_title} is ready. Open BookMyShow to view showtimes."
+
+
 def search_product_deals(query: str, lang: str = "hi-IN", ui_lang: str = "hinglish") -> dict[str, Any]:
     """Search for product deals across Amazon, Flipkart, Croma, etc.
     Shows prices only if validated verbatim in retrieved search snippets.
@@ -219,7 +270,7 @@ def search_product_deals(query: str, lang: str = "hi-IN", ui_lang: str = "hingli
             },
         ],
         "note": disclaimer_note,
-        "speech_summary": f"Maine {clean_q} ke liye retailer search links taiyar kar diye hain. Prices check karne ke liye link par tap karein.",
+        "speech_summary": _format_deals_speech(clean_q, ui_lang),
     }
 
 GROCERY_TRANSLATION_MAP = {
@@ -400,7 +451,7 @@ def search_groceries_swiggy(
             "items": parsed_items,
             "total": total_str,
             "order_url": clean_search_url,
-            "speech_summary": f"Swiggy par {clean_primary_query} ke results mil gaye hain. Direct order karne ke liye card par tap karein.",
+            "speech_summary": _format_grocery_speech(provider_name, clean_primary_query, ui_lang),
             "swiggy_auth_url": None,
         }
 
@@ -427,7 +478,7 @@ def search_groceries_swiggy(
         "total": "",
         "order_url": clean_search_url,
         "swiggy_auth_url": auth_info["auth_url"] if auth_info else None,
-        "speech_summary": f"{provider_name} par {clean_primary_query} ke liye link taiyar hai. Prices dekhne aur order karne ke liye Swiggy open karein.",
+        "speech_summary": _format_grocery_speech(provider_name, clean_primary_query, ui_lang),
         "note": "Open Swiggy to see prices",
         "is_demo": True,
     }
@@ -475,7 +526,7 @@ def search_movie_tickets(query: str, lang: str = "hi-IN", ui_lang: str = "hingli
             {"name": "BookMyShow", "url": bms_url},
             {"name": "PVR Cinemas", "url": pvr_url},
         ],
-        "speech_summary": f"{clean_title} ke liye BookMyShow search link ready hai. Showtimes: open BookMyShow.",
+        "speech_summary": _format_movie_speech(clean_title, ui_lang),
     }
 
     client = _get_groq_client()

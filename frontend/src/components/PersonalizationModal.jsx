@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { Settings, X, Users, Trash2, Save, FileText, Compass } from 'lucide-react';
 import { parseContactsText } from '../lib/memoryStore';
 import { getUiStrings } from '../lib/uiTranslations';
-import { getBackendUrl } from '../hooks/useBackend';
 
 export default function PersonalizationModal({
   settings,
@@ -20,11 +19,6 @@ export default function PersonalizationModal({
   );
   const [lang, setLang] = useState(settings.lang || 'hi-IN');
   const [uiLang, setUiLang] = useState(settings.uiLang || 'hinglish');
-  const [backendUrl, setBackendUrl] = useState(() => {
-    const saved = localStorage.getItem('voiceok_backend_url');
-    if (saved && saved.trim() && saved.trim() !== 'voiceok-backend') return saved.trim();
-    return getBackendUrl();
-  });
   const fileRef = useRef(null);
   const ui = getUiStrings(uiLang).modal;
 
@@ -46,13 +40,6 @@ export default function PersonalizationModal({
 
   const handleSave = (e) => {
     e.preventDefault();
-    const cleanUrl = backendUrl.trim();
-    if (cleanUrl && cleanUrl !== 'voiceok-backend') {
-      const formatted = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : `https://${cleanUrl}`;
-      localStorage.setItem('voiceok_backend_url', formatted);
-    } else {
-      localStorage.removeItem('voiceok_backend_url');
-    }
     localStorage.setItem('voiceok_preferred_lang', uiLang);
     onSaveSettings({
       wakeWord: (wakeWord.trim().toLowerCase() !== 'dost' ? wakeWord.trim().toLowerCase() : 'voiceok') || 'voiceok',
@@ -115,15 +102,6 @@ export default function PersonalizationModal({
               <option value="ta-IN">Tamil (ta-IN)</option>
               <option value="mr-IN">Marathi (mr-IN)</option>
             </select>
-          </label>
-          <label>
-            <span>{ui.backendUrlLabel}</span>
-            <input
-              type="text"
-              value={backendUrl}
-              onChange={(e) => setBackendUrl(e.target.value)}
-              placeholder="e.g. https://voiceok-backend.onrender.com or http://localhost:8000"
-            />
           </label>
           <div className="modal-actions-row">
             <button type="submit" className="btn-primary">

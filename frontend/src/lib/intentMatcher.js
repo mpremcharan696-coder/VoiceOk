@@ -29,7 +29,7 @@ export function findContacts(text) {
   return matches.slice(0, 2);
 }
 
-export function matchIntent(text) {
+export function matchIntent(text, uiLang = 'en') {
   const lower = (text || '').trim().toLowerCase();
   if (!lower) return { intent: 'unknown', contact: null, contacts: [], amount: null, query: null, confidence: 0 };
 
@@ -47,14 +47,27 @@ export function matchIntent(text) {
     const contacts = findContacts(text);
     return { intent: 'whatsapp', contact: contacts[0]?.name || null, contacts, amount: null, query: text.trim(), confidence: 0.85 };
   }
-  if (/\b(tum kon|kaun ho|madad|madat|kya kar sak|help)\b/.test(lower)) {
+  if (/\b(tum kon|kaun ho|madad|madat|kya kar sak|help|who are you|evaru|yaar)\b/.test(lower)) {
+    const helpReplies = {
+      en: 'I am voiceOK. I can help you with UPI payments, Swiggy grocery, shopping deal comparison, movie tickets, WhatsApp messages, YouTube Music, and web search hands-free.',
+      hi: 'मैं voiceOK हूँ। मैं आपकी यूपीआई पेमेंट, स्विगी ग्रोसरी, शॉपिंग प्राइस कम्पेयर, मूवी टिकट्स, व्हाट्सएप मैसेज, यूट्यूब म्यूजिक और सर्च में मदद कर सकता हूँ।',
+      hinglish: 'Main voiceOK hoon. Main aapki UPI payment, Swiggy grocery, shopping price compare, movie tickets, WhatsApp message, YouTube Music aur search mein madad kar sakta hoon.',
+      te: 'నేను voiceOK. నేను మీకు యూపీఐ చెల్లింపులు, స్విగ్గీ కిరాణా, షాపింగ్ డీల్స్ పోలిక, సినిమా టిక్కెట్లు, వాట్సాప్ సందేశాలు మరియు యూట్యూబ్ మ్యూజిక్‌లో సహాయం చేయగలను.',
+      tenglish: 'Nenu voiceOK. Nenu meeku UPI payments, Swiggy grocery, shopping price compare, movie tickets, WhatsApp messages mariyu YouTube Music lo help cheyagalanu.',
+      ta: 'நான் voiceOK. UPI பணம் செலுத்துதல், ஸ்விகி மளிகை, ஷாப்பிங் விலை ஒப்பீடு, திரைப்பட டிக்கெட்டுகள், வாட்ஸ்அப் மற்றும் யூடியூப் மியூசிக்கில் நான் உங்களுக்கு உதவ முடியும்.',
+      tanglish: 'Naan voiceOK. Ungalukku UPI payments, Swiggy grocery, shopping price compare, movie tickets, WhatsApp and YouTube Music-la help panna mudiyum.',
+      kn: 'ನಾನು voiceOK. ನಾನು ನಿಮಗೆ ಯುಪಿಐ ಪಾವತಿಗಳು, ಸ್ವಿಗ್ಗಿ ದಿನಸಿ, ಶಾಪಿಂಗ್ ಡೀಲ್‌ಗಳು, ಸಿನಿಮಾ ಟಿಕೆಟ್‌ಗಳು, ವಾಟ್ಸಾಪ್ ಮತ್ತು ಯೂಟ್ಯೂಬ್ ಮ್ಯೂಸಿಕ್‌ನಲ್ಲಿ ಸಹಾಯ ಮಾಡಬಲ್ಲೆ.',
+      kanglish: 'Naanu voiceOK. Nimage UPI payments, Swiggy grocery, shopping price compare, movie tickets, WhatsApp and YouTube Music nalli help maadtheeni.',
+      mr: 'मी voiceOK आहे. मी तुम्हाला यूपीआई पेमेंट, स्विगी किराणा, शॉपिंग प्राईस कम्पेअर, चित्रपट तिकीट, व्हॉट्सअॅप आणि यूट्यूब म्युझिकमध्ये मदत करू शकतो.',
+    };
+    const replyText = helpReplies[uiLang] || helpReplies.en;
     return {
       intent: 'chat',
       contact: null,
       contacts: [],
       amount: null,
       query: null,
-      reply: 'Main voiceOK hoon. Main aapki UPI payment, Swiggy grocery, shopping price compare, movie tickets, WhatsApp message, YouTube Music aur search mein madad kar sakta hoon.',
+      reply: replyText,
       confidence: 0.9,
     };
   }
