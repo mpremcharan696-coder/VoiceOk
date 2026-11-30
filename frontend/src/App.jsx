@@ -1136,54 +1136,26 @@ export default function App() {
   }, [listening, isAwake, stop, start, activateAwakeWindow]);
 
   if (!activeUser) {
-    if (authView === 'onboarding') {
-      return (
-        <OnboardingFlow
-          initialLangId={selectedLangId}
-          onBack={() => setAuthView('get_started')}
-          onComplete={(user) => {
-            setActiveUser(user);
-            setJustRegistered(true);
-          }}
-        />
-      );
-    }
     return (
-      <>
-        <GetStarted
-          initialShowLogin={currentPath === '/login'}
-          onLanguageChange={handleGlobalSelectLanguage}
-          onRegister={(langId) => {
-            if (langId) setSelectedLangId(langId);
-            setAuthView('onboarding');
-          }}
-          onLogin={(user) => {
-            setJustRegistered(false);
-            setActiveUser(user);
-          }}
-          voiceCommand={landingVoiceCommand}
-          onToggleVoice={handleToggleVoicePill}
-          isVoiceListening={listening}
-        />
-        {/* Floating Hands-Free Voice Status Pill on Landing Page */}
-        <button
-          type="button"
-          className="global-voice-pill"
-          onClick={handleToggleVoicePill}
-          title={listening ? "Listening... Tap to stop" : "Tap to activate voice"}
-          style={{
-            cursor: 'pointer',
-            border: listening ? '1.5px solid #16a34a' : '1.5px solid var(--accent-primary)',
-            background: listening ? 'var(--confirm-bg, #f0fdf4)' : 'var(--bg-surface)',
-          }}
-        >
-          <div className={voicePillDotClass} />
-          <span>{voicePillLabel}</span>
-          <div className="voice-pill-toggle">
-            {listening ? <Square size={12} fill="currentColor" /> : <Mic size={14} />}
+      <div className="get-started-shell">
+        <div className="get-started-card">
+          <h1>Dost</h1>
+          <p className="muted">Aapka apna voice assistant — bina typing ke</p>
+          <div className="get-started-actions">
+            <button
+              type="button"
+              className="btn-primary big-auth-btn"
+              onClick={() => {
+                const user = upsertUser({ id: 'default', name: 'Dost User', phone: '' });
+                setActiveUser(user);
+                setJustRegistered(false);
+              }}
+            >
+              1-Tap Sign In
+            </button>
           </div>
-        </button>
-      </>
+        </div>
+      </div>
     );
   }
 
