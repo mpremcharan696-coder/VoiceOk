@@ -1137,25 +1137,22 @@ export default function App() {
 
   if (!activeUser) {
     return (
-      <div className="get-started-shell">
-        <div className="get-started-card">
-          <h1>Dost</h1>
-          <p className="muted">Aapka apna voice assistant — bina typing ke</p>
-          <div className="get-started-actions">
-            <button
-              type="button"
-              className="btn-primary big-auth-btn"
-              onClick={() => {
-                const user = upsertUser({ id: 'default', name: 'Dost User', phone: '' });
-                setActiveUser(user);
-                setJustRegistered(false);
-              }}
-            >
-              1-Tap Sign In
-            </button>
-          </div>
-        </div>
-      </div>
+      <GetStarted
+        initialShowLogin={false}
+        onLanguageChange={handleGlobalSelectLanguage}
+        onRegister={() => {
+          const user = upsertUser({ id: 'default', name: 'Dost User', phone: '' });
+          setJustRegistered(false);
+          setActiveUser(user);
+        }}
+        onLogin={(user) => {
+          setJustRegistered(false);
+          setActiveUser(user || upsertUser({ id: 'default', name: 'Dost User', phone: '' }));
+        }}
+        voiceCommand={landingVoiceCommand}
+        onToggleVoice={handleToggleVoicePill}
+        isVoiceListening={listening}
+      />
     );
   }
 

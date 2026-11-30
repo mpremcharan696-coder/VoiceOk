@@ -15,7 +15,7 @@ export const LANDING_TRANSLATIONS = {
   en: {
     badge: 'Go Handsfree',
     heroLine1: "India's voiceOK Platform",
-    heroLine2: 'Voice Commerce & AI',
+    heroLine2: '',
     tagline: 'Shop prices across platforms, order Swiggy groceries, book movie tickets & transfer UPI money hands-free.',
     loginBtn: 'Login',
     registerBtn: 'Register',
@@ -62,7 +62,7 @@ export const LANDING_TRANSLATIONS = {
   hi: {
     badge: 'हैंड्स-फ्री हो जाइए',
     heroLine1: 'भारत का वॉयस ओके प्लेटफॉर्म',
-    heroLine2: 'वॉयस कॉमर्स और एआई',
+    heroLine2: '',
     tagline: 'अमेज़न-फ्लिपकार्ट रेट कम्पेयर करें, स्विगी से सामान मंगाएं, मूवी टिकट और यूपीआई पेमेंट सिर्फ बोलकर करें।',
     loginBtn: 'लॉगिन',
     registerBtn: 'रजिस्टर करें',
@@ -109,7 +109,7 @@ export const LANDING_TRANSLATIONS = {
   te: {
     badge: 'హ్యాండ్స్-ఫ్రీగా మారండి',
     heroLine1: 'భారతదేశపు వాయిస్ ఓకే ప్లాట్‌ఫారమ్',
-    heroLine2: 'వాయిస్ కామర్స్ & ఏఐ',
+    heroLine2: '',
     tagline: 'అమెజాన్-ఫ్లిప్‌కార్ట్ ధరల పోలిక, స్విగ్గీ కిరాణా ఆర్డర్లు, సినిమా టిక్కెట్లు మరియు యూపీఐ చెల్లింపులు కేవలం మాట్లాడి చేయండి.',
     loginBtn: 'లాగిన్',
     registerBtn: 'రిజిస్టర్',
@@ -156,7 +156,7 @@ export const LANDING_TRANSLATIONS = {
   tenglish: {
     badge: 'Go Handsfree',
     heroLine1: "India's voiceOK Platform",
-    heroLine2: 'Voice Commerce & AI',
+    heroLine2: '',
     tagline: 'Amazon-Flipkart price comparison, Swiggy grocery orders, movie tickets mariyu UPI payments matladutu cheyyandi.',
     loginBtn: 'Login',
     registerBtn: 'Register',
@@ -203,7 +203,7 @@ export const LANDING_TRANSLATIONS = {
   hinglish: {
     badge: 'Go Handsfree',
     heroLine1: "Bharat Ka voiceOK Platform",
-    heroLine2: 'Voice Commerce & AI',
+    heroLine2: '',
     tagline: 'Amazon-Flipkart price compare karein, Swiggy grocery mangwayein, movie tickets aur UPI payments sirf bolkar karein.',
     loginBtn: 'Login',
     registerBtn: 'Register Karein',
@@ -250,7 +250,7 @@ export const LANDING_TRANSLATIONS = {
   ta: {
     badge: 'ஹேண்ட்ஸ்-ஃப்ரீ செல்லுங்கள்',
     heroLine1: 'இந்தியாவின் வாய்ஸ் ஓகே தளம்',
-    heroLine2: 'வாய்ஸ் காமர்ஸ் & AI',
+    heroLine2: '',
     tagline: 'அமேசான்-ஃபிளிப்கார்ட் விலை ஒப்பீடு, ஸ்விகி மளிகை ஆர்டர்கள், சினிமா டிக்கெட்டுகள் மற்றும் UPI பணப் பரிமாற்றம் பேசி மட்டுமே.',
     loginBtn: 'உள்நுழைக',
     registerBtn: 'பதிவு செய்க',
@@ -297,7 +297,7 @@ export const LANDING_TRANSLATIONS = {
   tanglish: {
     badge: 'Go Handsfree',
     heroLine1: "India's voiceOK Platform",
-    heroLine2: 'Voice Commerce & AI',
+    heroLine2: '',
     tagline: 'Amazon-Flipkart price comparison, Swiggy grocery orders, movie tickets and UPI payments pesiye pannunga.',
     loginBtn: 'Login',
     registerBtn: 'Register',
@@ -344,7 +344,7 @@ export const LANDING_TRANSLATIONS = {
   kn: {
     badge: 'ಹ್ಯಾಂಡ್‌ಫ್ರೀ ಆಗಿರಿ',
     heroLine1: 'ಭಾರತದ ವಾಯ್ಸ್ ಓಕೆ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್',
-    heroLine2: 'ವಾಯ್ಸ್ ಕಾಮರ್ಸ್ ಮತ್ತು ಎಐ',
+    heroLine2: '',
     tagline: 'ಅಮೆಜಾನ್-ಫ್ಲಿಪ್‌ಕಾರ್ಟ್ ಬೆಲೆ ಹೋಲಿಕೆ, ಸ್ವಿಗ್ಗಿ ದಿನಸಿ ಆರ್ಡರ್, ಸಿನಿಮಾ ಟಿಕೆಟ್‌ಗಳು ಮತ್ತು ಯುಪಿಐ ಪಾವತಿಗಳನ್ನು ಮಾತನಾಡಿ ಮಾಡಿ.',
     loginBtn: 'ಲಾಗಿನ್',
     registerBtn: 'ನೋಂದಣಿ',
@@ -391,7 +391,7 @@ export const LANDING_TRANSLATIONS = {
   kanglish: {
     badge: 'Go Handsfree',
     heroLine1: "India's voiceOK Platform",
-    heroLine2: 'Voice Commerce & AI',
+    heroLine2: '',
     tagline: 'Amazon-Flipkart price comparison, Swiggy grocery orders, cinema tickets and UPI payments matanadi maadi.',
     loginBtn: 'Login',
     registerBtn: 'Register',
@@ -438,7 +438,7 @@ export const LANDING_TRANSLATIONS = {
   mr: {
     badge: 'हँड्स-फ्री व्हा',
     heroLine1: 'भारताचा व्हॉइस ओके प्लॅटफॉर्म',
-    heroLine2: 'व्हॉइस कॉमर्स आणि एआय',
+    heroLine2: '',
     tagline: 'अॅमेझॉन-फ्लिपकार्ट किंमत तुलना, स्विगी किराणा ऑर्डर, मूव्ही तिकीट आणि यूपीआय पेमेंट फक्त बोलून करा.',
     loginBtn: 'लॉगिन',
     registerBtn: 'नोंदणी करा',

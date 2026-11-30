@@ -71,7 +71,15 @@ export default function GetStarted({
     if (heroTitle) {
       const lines = heroTitle.querySelectorAll('.line');
       if (lines[0]) lines[0].textContent = tr.heroLine1;
-      if (lines[1]) lines[1].textContent = tr.heroLine2;
+      if (lines[1]) {
+        if (tr.heroLine2) {
+          lines[1].textContent = tr.heroLine2;
+          lines[1].style.display = '';
+        } else {
+          lines[1].textContent = '';
+          lines[1].style.display = 'none';
+        }
+      }
     }
 
     // For who tagline
@@ -728,29 +736,7 @@ export default function GetStarted({
           <button
             type="button"
             id="topbar-login-btn"
-            onClick={openLogin}
-            style={{
-              padding: '6px 14px',
-              borderRadius: 20,
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              background: '#1b1914',
-              color: '#f5b800',
-              border: '1.5px solid #f5b800',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-            }}
-          >
-            <LogIn size={14} />
-            <span>{t.loginBtn || 'Login'}</span>
-          </button>
-          <button
-            type="button"
-            id="topbar-register-btn"
-            onClick={() => onRegister?.(currentLang)}
+            onClick={() => onLogin?.(upsertUser({ id: 'default', name: 'Dost User', phone: '' }))}
             style={{
               padding: '6px 14px',
               borderRadius: 20,
@@ -766,8 +752,8 @@ export default function GetStarted({
               boxShadow: '0 2px 8px rgba(245, 184, 0, 0.3)',
             }}
           >
-            <UserPlus size={14} />
-            <span>{t.registerBtn || 'Register'}</span>
+            <LogIn size={14} />
+            <span>1-Tap Sign In</span>
           </button>
         </div>
       </div>
