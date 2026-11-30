@@ -232,6 +232,9 @@ def understand(request: Request, payload: UnderstandRequest):
                     )
             except Exception:
                 pass
+        else:
+            if not result.get("reply"):
+                result["reply"] = "Key not set: TAVILY_API_KEY is not configured for live web search."
     _cache.set(cache_key, result)
     return {**result, "cached": False}
 
@@ -267,7 +270,7 @@ def ask_get(request: Request, q: Optional[str] = Query(default="news", max_lengt
 def ask_image(request: Request, payload: AskImageRequest):
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
-        return {"answer": "Photo samajhne ke liye GROQ_API_KEY zaroori hai."}
+        return {"answer": "Key not set: GROQ_API_KEY is not configured for image analysis."}
     from groq import Groq
     client = Groq(api_key=api_key)
     candidates = [

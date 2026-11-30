@@ -134,9 +134,10 @@ def parse_intent(
             "contact": None,
             "amount": None,
             "query": None,
-            "reply": None,
+            "reply": "Key not set: GROQ_API_KEY is not configured.",
             "confidence": 0.0,
             "source": "unavailable",
+            "message": "Key not set: GROQ_API_KEY",
         }
 
     decision_model = os.getenv("LLM_MODEL", "openai/gpt-oss-20b").strip() or "openai/gpt-oss-20b"

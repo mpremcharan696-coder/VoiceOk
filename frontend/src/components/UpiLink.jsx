@@ -49,6 +49,18 @@ export default function UpiLink({ contact, amount }) {
     });
   }, [paytmVpa, contact?.name, amount, paytmConfig]);
 
+  // 4. BHIM / Standard UPI: uses @upi
+  const bhimConfig = UPI_APP_CONFIGS.find((a) => a.id === 'bhim');
+  const bhimVpa = useMemo(() => buildVpa(baseHandle, '@upi'), [baseHandle]);
+  const bhimUris = useMemo(() => {
+    return generateUpiUris({
+      vpa: bhimVpa,
+      name: contact?.name,
+      amount,
+      appConfig: bhimConfig,
+    });
+  }, [bhimVpa, contact?.name, amount, bhimConfig]);
+
   // Universal link & QR code
   const universalUri = useMemo(() => {
     return `upi://pay?pa=${encodeURIComponent(gpayVpa)}&pn=${encodeURIComponent(contact?.name || 'Payee')}&am=${encodeURIComponent(amount)}&cu=INR`;
@@ -137,8 +149,8 @@ export default function UpiLink({ contact, amount }) {
 
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 12,
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: 10,
         }}>
           {/* 1. Google Pay (Square Box) */}
           <a
@@ -237,6 +249,51 @@ export default function UpiLink({ contact, amount }) {
               fontFamily: 'system-ui, -apple-system, sans-serif',
             }}>
               Paytm
+            </span>
+          </a>
+
+          {/* 4. BHIM / Any UPI App (Square Box for @upi) */}
+          <a
+            href={bhimUris.primaryUri}
+            title={`Pay ₹${amount} with BHIM / Any UPI App (${bhimVpa})`}
+            aria-label="BHIM / Any UPI App"
+            className="upi-square-btn upi-square-bhim"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: 72,
+              borderRadius: 'var(--radius-md, 14px)',
+              background: '#00843d',
+              border: '2px solid #00843d',
+              boxShadow: '0 2px 8px rgba(0,132,61,0.22)',
+              transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+              cursor: 'pointer',
+              textDecoration: 'none',
+              gap: 2,
+            }}
+          >
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 900,
+              fontSize: '1.2rem',
+              color: '#ffffff',
+              letterSpacing: '0.04em',
+              fontFamily: 'system-ui, -apple-system, sans-serif',
+            }}>
+              UPI
+            </div>
+            <span style={{
+              fontSize: '0.62rem',
+              fontWeight: 700,
+              color: '#e6f7ec',
+              textTransform: 'uppercase',
+              letterSpacing: '0.04em',
+            }}>
+              @upi
             </span>
           </a>
         </div>

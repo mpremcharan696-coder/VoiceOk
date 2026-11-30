@@ -53,6 +53,22 @@ export const UPI_APP_CONFIGS = [
     customScheme: 'paytmmp',
     subtitle: 'Paytm Payments Bank',
   },
+  {
+    id: 'bhim',
+    name: 'BHIM / Any UPI',
+    brandName: 'UPI',
+    themeColor: '#00843d',
+    bgColor: '#00843d',
+    borderColor: '#00843d',
+    textColor: '#ffffff',
+    badgeBg: '#ecfdf5',
+    badgeText: '#065f46',
+    defaultSuffix: '@upi',
+    suffixes: ['@upi'],
+    packageName: 'in.org.npci.upiapp',
+    customScheme: 'upi',
+    subtitle: 'Standard NPCI UPI / BHIM',
+  },
 ];
 
 export const ALL_UPI_SUFFIXES = [
