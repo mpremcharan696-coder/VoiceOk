@@ -27,7 +27,7 @@ docker compose up --build
 | Feature | Offline Mode (Default — Zero Keys) | Smart Cloud Mode (With Optional Keys) |
 |---|---|---|
 | **Landing Visual Tour** | ✅ Interactive canvas road with 8 milestone chapters | ✅ Interactive canvas road with 8 milestone chapters |
-| **Authentication** | ✅ Passwordless email sign-in & Google authentication | ✅ Passwordless email sign-in & Google authentication |
+| **Data Privacy & Storage** | ✅ 100% Client-Side Chrome Cache (zero cloud accounts / zero passwords) | ✅ 100% Client-Side Chrome Cache (zero cloud accounts / zero passwords) |
 | **Voice UPI Payments** | ✅ Local regex & numeral matcher (Google Pay, PhonePe, Paytm) | ✅ LLM-parsed amounts, payee disambiguation & safety verification |
 | **Swiggy Grocery & Food** | ✅ Direct Swiggy Instamart search links for requested items | ✅ Swiggy MCP tool discovery and live catalog search |
 | **Price Comparison** | ✅ Direct search links to Amazon, Flipkart, and Croma | ✅ Search result snippet price extraction and validation |
